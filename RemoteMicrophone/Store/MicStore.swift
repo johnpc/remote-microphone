@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import UIKit
 
@@ -15,11 +16,16 @@ final class MicStore: ObservableObject {
     let settingsStore: SettingsStore
     private var server: ControlServer?
     private var pipeline: StreamPipeline?
-    private var addressTimer: Timer?
+    private var subscriptions = Set<AnyCancellable>()
 
     init(settingsStore: SettingsStore) {
         self.settingsStore = settingsStore
         refreshAddress()
+        settingsStore.$settings
+            .map(\.gainDecibels)
+            .removeDuplicates()
+            .sink { [weak self] gain in self?.pipeline?.gainDecibels = gain }
+            .store(in: &subscriptions)
     }
 
     var settings: MicSettings { settingsStore.settings }
@@ -33,7 +39,8 @@ final class MicStore: ObservableObject {
             guard await AudioSessionConfig.requestPermission() else {
                 phase = .error("Microphone access denied. Enable it in Settings."); return
             }
-            startServer()
+            startPipeline()
+            if pipeline != nil { startServer() }
         }
     }
 
@@ -52,6 +59,22 @@ final class MicStore: ObservableObject {
         localAddress = NetworkAddress.wifiIPv4()
     }
 
+    private func startPipeline() {
+        do {
+            let pipeline = try StreamPipeline(settings: settings) { [weak self] level, stats in
+                Task { @MainActor in
+                    self?.level = level
+                    self?.stats = stats
+                }
+            }
+            pipeline.muted = isMuted
+            try pipeline.start()
+            self.pipeline = pipeline
+        } catch {
+            phase = .error("Could not start microphone: \(error.localizedDescription)")
+        }
+    }
+
     private func startServer() {
         let settings = settings
         let server = ControlServer(defaultMediaPort: settings.mediaPort) { [weak self] event in
@@ -67,30 +90,16 @@ final class MicStore: ObservableObject {
         phase = MicPhaseLogic.next(phase, event: event, controlPort: settings.controlPort)
         switch event {
         case .streamingStarted(let host, let mediaPort):
-            startPipeline(host: host, mediaPort: mediaPort)
-        case .streamingStopped, .clientDisconnected, .failed:
-            pipeline?.stop()
-            pipeline = nil
-            level = 0
+            do { try pipeline?.attach(host: host, mediaPort: mediaPort) } catch {
+                phase = .error("Bad media port \(mediaPort)")
+            }
+        case .streamingStopped, .clientDisconnected:
+            pipeline?.detach()
+        case .failed:
+            stop()
+            phase = MicPhaseLogic.next(.idle, event: event, controlPort: settings.controlPort)
         default:
             break
-        }
-    }
-
-    private func startPipeline(host: String, mediaPort: UInt16) {
-        pipeline?.stop()
-        do {
-            let pipeline = try StreamPipeline(host: host, mediaPort: mediaPort, settings: settings) { [weak self] level, stats in
-                Task { @MainActor in
-                    self?.level = level
-                    self?.stats = stats
-                }
-            }
-            pipeline.muted = isMuted
-            try pipeline.start()
-            self.pipeline = pipeline
-        } catch {
-            phase = .error("Could not start microphone: \(error.localizedDescription)")
         }
     }
 }

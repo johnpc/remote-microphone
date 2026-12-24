@@ -9,7 +9,7 @@ struct ContentView: View {
             VStack(spacing: 28) {
                 StatusHeader(phase: store.phase)
                 AddressCard(address: store.localAddress, controlPort: store.settings.controlPort)
-                LevelBar(level: store.level, active: store.phase.isStreaming)
+                LevelBar(level: store.level, active: store.phase.isActive)
                 StatsRow(stats: store.stats, visible: store.phase.isStreaming)
                 Spacer()
                 controls

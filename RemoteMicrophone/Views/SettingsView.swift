@@ -30,7 +30,7 @@ struct SettingsView: View {
                     Toggle("Keep screen awake while on", isOn: $settingsStore.settings.keepAwake)
                     Toggle("Start listening when app opens", isOn: $settingsStore.settings.startOnLaunch)
                 } footer: {
-                    Text(micStore.phase.isActive ? "Changes apply the next time you press Start." : "")
+                    Text(micStore.phase.isActive ? "Gain applies immediately; other changes apply the next time you press Start." : "")
                 }
             }
             .navigationTitle("Settings")

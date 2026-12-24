@@ -3,13 +3,14 @@ import Network
 
 /// Mic samples → gain → 20 ms frames → Opus → WO Mic datagrams → UDP.
 ///
-/// Runs entirely off the main thread; reports level + stats about 10×/s.
+/// Capture runs for as long as the app is "on" (that keeps iOS from suspending
+/// us in the background and drives the level meter); datagrams only flow while
+/// a PC client is attached. Runs off the main thread; reports ~10×/s.
 final class StreamPipeline {
     typealias Progress = (Float, StreamStats) -> Void
 
     private let encoder: OpusEncoder
-    private let sender: MediaSender
-    private let settings: MicSettings
+    private let voiceProcessing: Bool
     private let progress: Progress
     private var capture: MicrophoneCapture?
     private var chunker = FrameChunker()
@@ -18,7 +19,16 @@ final class StreamPipeline {
     private var levelAccumulator: Float = 0
     private var framesSinceReport = 0
     private let lock = NSLock()
+    private var sender: MediaSender?
     private var _muted = false
+    private var _gainMultiplier: Float = 1
+
+    init(settings: MicSettings, progress: @escaping Progress) throws {
+        encoder = try OpusEncoder(bitRate: settings.bitRate)
+        voiceProcessing = settings.voiceProcessing
+        _gainMultiplier = Gain.multiplier(decibels: settings.gainDecibels)
+        self.progress = progress
+    }
 
     /// Silences outgoing audio without tearing down the connection.
     var muted: Bool {
@@ -26,16 +36,13 @@ final class StreamPipeline {
         set { lock.lock(); _muted = newValue; lock.unlock() }
     }
 
-    init(host: String, mediaPort: UInt16, settings: MicSettings, progress: @escaping Progress) throws {
-        guard let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
-        encoder = try OpusEncoder(bitRate: settings.bitRate)
-        sender = MediaSender(host: NWEndpoint.Host(host), port: port)
-        self.settings = settings
-        self.progress = progress
+    var gainDecibels: Float {
+        get { lock.lock(); defer { lock.unlock() }; return 20 * log10(_gainMultiplier) }
+        set { lock.lock(); _gainMultiplier = Gain.multiplier(decibels: newValue); lock.unlock() }
     }
 
     func start() throws {
-        try AudioSessionConfig.activate(voiceProcessing: settings.voiceProcessing)
+        try AudioSessionConfig.activate(voiceProcessing: voiceProcessing)
         let capture = MicrophoneCapture { [weak self] samples in self?.consume(samples) }
         try capture.start()
         self.capture = capture
@@ -44,21 +51,36 @@ final class StreamPipeline {
     func stop() {
         capture?.stop()
         capture = nil
-        sender.cancel()
+        detach()
+    }
+
+    /// Starts sending datagrams to a PC client.
+    func attach(host: String, mediaPort: UInt16) throws {
+        guard let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
+        lock.lock(); defer { lock.unlock() }
+        sender?.cancel()
+        sender = MediaSender(host: NWEndpoint.Host(host), port: port)
+        framer.reset()
+        stats = StreamStats()
+    }
+
+    func detach() {
+        lock.lock(); defer { lock.unlock() }
+        sender?.cancel()
+        sender = nil
     }
 
     private func consume(_ samples: [Int16]) {
         lock.lock(); defer { lock.unlock() }
-        let multiplier = Gain.multiplier(decibels: settings.gainDecibels)
-        let shaped = Gain.apply(samples, multiplier: multiplier, muted: _muted)
+        let shaped = Gain.apply(samples, multiplier: _gainMultiplier, muted: _muted)
         for frame in chunker.append(shaped) {
-            guard let packet = try? encoder.encode(frame), !packet.isEmpty,
+            levelAccumulator = max(levelAccumulator, LevelMeter.level(frame))
+            framesSinceReport += 1
+            guard let sender, let packet = try? encoder.encode(frame), !packet.isEmpty,
                   packet.count <= MediaFrameBuilder.maxPayloadLength else { continue }
             sender.send(framer.next(payload: packet))
             stats.packetsSent += 1
             stats.bytesSent += packet.count
-            levelAccumulator = max(levelAccumulator, LevelMeter.level(frame))
-            framesSinceReport += 1
         }
         if framesSinceReport >= 5 {
             progress(levelAccumulator, stats)
