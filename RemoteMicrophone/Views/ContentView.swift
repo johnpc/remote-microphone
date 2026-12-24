@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: MicStore
-    @State private var showSettings = false
+    @State private var showSettings = LaunchOptions.showSettingsOnLaunch()
 
     var body: some View {
         NavigationStack {

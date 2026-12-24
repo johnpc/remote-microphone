@@ -12,7 +12,8 @@ final class StreamPipeline {
     private let encoder: OpusEncoder
     private let voiceProcessing: Bool
     private let progress: Progress
-    private var capture: MicrophoneCapture?
+    private var capture: SampleSource?
+    private let makeSource: SampleSourceFactory
     private var chunker = FrameChunker()
     private var framer = MediaFrameBuilder()
     private var stats = StreamStats()
@@ -23,7 +24,9 @@ final class StreamPipeline {
     private var _muted = false
     private var _gainMultiplier: Float = 1
 
-    init(settings: MicSettings, progress: @escaping Progress) throws {
+    init(settings: MicSettings, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) },
+         progress: @escaping Progress) throws {
+        self.makeSource = makeSource
         encoder = try OpusEncoder(bitRate: settings.bitRate)
         voiceProcessing = settings.voiceProcessing
         _gainMultiplier = Gain.multiplier(decibels: settings.gainDecibels)
@@ -42,8 +45,8 @@ final class StreamPipeline {
     }
 
     func start() throws {
-        try AudioSessionConfig.activate(voiceProcessing: voiceProcessing)
-        let capture = MicrophoneCapture { [weak self] samples in self?.ingest(samples) }
+        let capture = makeSource { [weak self] samples in self?.ingest(samples) }
+        if capture is MicrophoneCapture { try AudioSessionConfig.activate(voiceProcessing: voiceProcessing) }
         try capture.start()
         self.capture = capture
     }

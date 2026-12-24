@@ -23,6 +23,7 @@
 		5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A2C9F7CC02A2F6D45310BF /* MicState.swift */; };
 		69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */; };
 		6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F8619388EBF938CAD3C153 /* ControlServerTests.swift */; };
+		6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15037552F81D322D39852A31 /* SampleSource.swift */; };
 		6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416D0F07A8E5A6A78206689C /* ControlSession.swift */; };
 		74EAF51E2D4DC3F88A6941BD /* MediaFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDAFF6E671D21CC1E914062 /* MediaFrame.swift */; };
 		793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152BE044D9006DCFF4661888 /* OpusEncoder.swift */; };
@@ -51,6 +52,7 @@
 /* Begin PBXFileReference section */
 		07DE0698ED6D8958EA4ABBBD /* MediaSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSender.swift; sourceTree = "<group>"; };
 		0E6D3667BB3110109A01D587 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		15037552F81D322D39852A31 /* SampleSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleSource.swift; sourceTree = "<group>"; };
 		152BE044D9006DCFF4661888 /* OpusEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpusEncoder.swift; sourceTree = "<group>"; };
 		26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducer.swift; sourceTree = "<group>"; };
 		416D0F07A8E5A6A78206689C /* ControlSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlSession.swift; sourceTree = "<group>"; };
@@ -190,6 +192,7 @@
 				F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */,
 				4F7339310944388FA5CEA98D /* MicrophoneCapture.swift */,
 				152BE044D9006DCFF4661888 /* OpusEncoder.swift */,
+				15037552F81D322D39852A31 /* SampleSource.swift */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
@@ -320,6 +323,7 @@
 				34B537CCC399691095F0382B /* NetworkAddress.swift in Sources */,
 				793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */,
 				2C58D9FAF756E9CAB88CEFC7 /* RemoteMicrophoneApp.swift in Sources */,
+				6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */,
 				43BDCD5CD24D2A921D6762E7 /* SettingsView.swift in Sources */,
 				31D057104AABF3476B6941E8 /* StatusViews.swift in Sources */,
 				112C6F93C8C4410933862447 /* StreamPipeline.swift in Sources */,

@@ -76,4 +76,15 @@ struct StoreLogicTests {
         settings.startOnLaunch = true
         #expect(LaunchOptions.shouldAutostart(settings: settings, arguments: ["app"]))
     }
+
+    @Test func syntheticAudioFlag() {
+        #expect(!LaunchOptions.useSyntheticAudio(arguments: ["app"]))
+        #expect(LaunchOptions.showSettingsOnLaunch(arguments: ["app", "--show-settings"]))
+        #expect(!LaunchOptions.showSettingsOnLaunch(arguments: ["app"]))
+        #expect(LaunchOptions.useSyntheticAudio(arguments: ["app", "--synthetic-audio"]))
+        let synthetic = LaunchOptions.sampleSourceFactory(arguments: ["app", "--synthetic-audio"])
+        let real = LaunchOptions.sampleSourceFactory(arguments: ["app"])
+        #expect(synthetic({ _ in }) is SyntheticToneSource)
+        #expect(real({ _ in }) is MicrophoneCapture)
+    }
 }

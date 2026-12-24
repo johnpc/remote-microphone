@@ -14,12 +14,14 @@ final class MicStore: ObservableObject {
     }
 
     let settingsStore: SettingsStore
+    private let makeSource: SampleSourceFactory
     private var server: ControlServer?
     private var pipeline: StreamPipeline?
     private var subscriptions = Set<AnyCancellable>()
 
-    init(settingsStore: SettingsStore) {
+    init(settingsStore: SettingsStore, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) }) {
         self.settingsStore = settingsStore
+        self.makeSource = makeSource
         refreshAddress()
         settingsStore.$settings
             .map(\.gainDecibels)
@@ -61,7 +63,7 @@ final class MicStore: ObservableObject {
 
     private func startPipeline() {
         do {
-            let pipeline = try StreamPipeline(settings: settings) { [weak self] level, stats in
+            let pipeline = try StreamPipeline(settings: settings, makeSource: makeSource) { [weak self] level, stats in
                 Task { @MainActor in
                     self?.level = level
                     self?.stats = stats

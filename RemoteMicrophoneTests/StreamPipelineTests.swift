@@ -137,4 +137,19 @@ final class UDPCollector: @unchecked Sendable {
     }
 
     struct CollectTimeout: Error { let received: Int }
+
+    @Test func syntheticSourceDrivesThePipeline() async throws {
+        let receiver = try UDPCollector()
+        let port = try await receiver.ready()
+        let reports = ProgressLog()
+        let pipeline = try StreamPipeline(settings: MicSettings(), makeSource: { SyntheticToneSource(handler: $0) }) { level, stats in
+            Task { await reports.append(level: level, stats: stats) }
+        }
+        try pipeline.start()
+        try pipeline.attach(host: "127.0.0.1", mediaPort: port)
+        let datagrams = try await receiver.collect(count: 5)
+        #expect(datagrams.count == 5)
+        #expect(try await reports.waitForPackets(5).level > 0.1)
+        pipeline.stop()
+    }
 }

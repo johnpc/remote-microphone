@@ -25,3 +25,20 @@ jobs:
         with:
           name: coverage
           path: coverage.json
+
+  deploy:
+    # Shared native iOS deploy (johnpc/ci-workflows): signs the archive from the
+    # Mac mini's CI keychain and uploads to TestFlight; on a version conflict it
+    # bumps the minor version through a PR. Never submits for review.
+    needs: quality
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: johnpc/ci-workflows/.github/workflows/ios-deploy-native.yml@v1
+    secrets: inherit
+    with:
+      project: RemoteMicrophone.xcodeproj
+      scheme: RemoteMicrophone
+      bump: minor
