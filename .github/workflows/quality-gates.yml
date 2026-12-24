@@ -1,0 +1,27 @@
+name: Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality:
+    name: Lint, test, build
+    # Self-hosted Mac mini; only run for the owner's pushes/PRs (fork PRs on a
+    # self-hosted runner would execute arbitrary code).
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login == 'johnpc'
+    runs-on: [self-hosted, mac-mini]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Quality gate
+        run: bash scripts/quality.sh
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage
+          path: coverage.json

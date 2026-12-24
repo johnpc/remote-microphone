@@ -1,0 +1,68 @@
+import Foundation
+import Testing
+@testable import RemoteMicrophone
+
+struct HandshakeReducerTests {
+    let reducer = HandshakeReducer(defaultMediaPort: 49152)
+
+    @Test func fullHandshakeStartsStreaming() {
+        var phase = HandshakePhase.awaitingConnect
+        var effects: [HandshakeEffect]
+
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.connect, payload: [4, 4, 6, 2, 0, 0]))
+        #expect(phase == .connected)
+        #expect(effects == [.reply(ControlMessage(.connect, payload: [0x00, 0x04]))])
+
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.configure, payload: [2, 2, 0, 0, 0xC3, 0x50]))
+        #expect(phase == .configured(mediaPort: 50000))
+        #expect(effects == [.reply(ControlMessage(.configure, payload: [0x00]))])
+
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
+        #expect(phase == .streaming(mediaPort: 50000))
+        #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000)])
+    }
+
+    @Test func transportIdDialectFallsBackToDefaultPort() {
+        let (phase, _) = reducer.reduce(.connected, ControlMessage(.configure, payload: [2, 2, 0, 0, 0, 3]))
+        #expect(phase == .configured(mediaPort: 49152))
+    }
+
+    @Test func keepAliveIsIgnoredInEveryPhase() {
+        for phase in [HandshakePhase.awaitingConnect, .connected, .configured(mediaPort: 1), .streaming(mediaPort: 1)] {
+            let (next, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
+            #expect(next == phase)
+            #expect(effects.isEmpty)
+        }
+    }
+
+    @Test func outOfOrderCommandRefusesAndCloses() {
+        let (phase, effects) = reducer.reduce(.awaitingConnect, ControlMessage(.start))
+        #expect(phase == .closed)
+        #expect(effects == [.reply(ControlMessage(tag: 0x67, payload: Data([0x01]))), .close])
+    }
+
+    @Test func unknownCommandWhileStreamingStopsFirst() {
+        let (phase, effects) = reducer.reduce(.streaming(mediaPort: 7), ControlMessage(tag: 0x42))
+        #expect(phase == .closed)
+        #expect(effects.first == .stopStreaming)
+        #expect(effects.last == .close)
+    }
+
+    @Test func closedPhaseSwallowsEverything() {
+        let (phase, effects) = reducer.reduce(.closed, ControlMessage(.connect))
+        #expect(phase == .closed)
+        #expect(effects.isEmpty)
+    }
+
+    @Test func disconnectStopsStreamingOnlyWhenStreaming() {
+        #expect(reducer.disconnected(.streaming(mediaPort: 1)) == (.closed, [.stopStreaming]))
+        #expect(reducer.disconnected(.connected) == (.closed, []))
+    }
+
+    @Test func mediaPortParsing() {
+        #expect(HandshakeReducer.mediaPort(in: Data([2, 2, 0, 0, 0xC0, 0])) == 49152)
+        #expect(HandshakeReducer.mediaPort(in: Data([2, 2, 0, 0, 0, 3])) == nil)
+        #expect(HandshakeReducer.mediaPort(in: Data([2, 2])) == nil)
+        #expect(HandshakeReducer.mediaPort(in: Data([2, 2, 0, 1, 0, 0])) == nil)
+    }
+}

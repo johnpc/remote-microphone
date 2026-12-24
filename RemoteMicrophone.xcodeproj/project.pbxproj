@@ -1,0 +1,582 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DD0A2B14FB76DBC088DF968 /* HandshakeReducerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A237E0ED6C90E93F83DE904 /* HandshakeReducerTests.swift */; };
+		112C6F93C8C4410933862447 /* StreamPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */; };
+		190A7F0D4B5EFE825186E2D1 /* AudioLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6608728CD051AB666AA1C52F /* AudioLogicTests.swift */; };
+		1F912FA3264517CD066D2B28 /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7339310944388FA5CEA98D /* MicrophoneCapture.swift */; };
+		2679556D7F1019D1E4595799 /* MediaSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DE0698ED6D8958EA4ABBBD /* MediaSender.swift */; };
+		2A47383B015C9CDEF607B546 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0E6D3667BB3110109A01D587 /* Assets.xcassets */; };
+		2C58D9FAF756E9CAB88CEFC7 /* RemoteMicrophoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB7531325D072C5231C65A1 /* RemoteMicrophoneApp.swift */; };
+		31D057104AABF3476B6941E8 /* StatusViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E722BB57511843290E9FAAF5 /* StatusViews.swift */; };
+		3313AECC95F5DA9192DFE1B8 /* AudioSessionConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */; };
+		34B537CCC399691095F0382B /* NetworkAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7EA586BE0722D2ADFE986B /* NetworkAddress.swift */; };
+		43BDCD5CD24D2A921D6762E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68AEEF4C5E412F8E578AA177 /* SettingsView.swift */; };
+		4BB31822A874D6430DD47F3F /* Gain.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F007F779A195E9E58BCFFF /* Gain.swift */; };
+		4E01F06E6C17A5A52FE65CE8 /* MicSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6334F72920CF0DA298C0B1A8 /* MicSettings.swift */; };
+		5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A2C9F7CC02A2F6D45310BF /* MicState.swift */; };
+		69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */; };
+		6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F8619388EBF938CAD3C153 /* ControlServerTests.swift */; };
+		6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416D0F07A8E5A6A78206689C /* ControlSession.swift */; };
+		74EAF51E2D4DC3F88A6941BD /* MediaFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDAFF6E671D21CC1E914062 /* MediaFrame.swift */; };
+		793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152BE044D9006DCFF4661888 /* OpusEncoder.swift */; };
+		7A2C0298461E77ABDF1C5B61 /* MediaFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76145E53290C720302E3AC38 /* MediaFrameTests.swift */; };
+		95A9A3B665830F467D93D7DA /* ControlMessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCC23FC7CA4D730D3EEB396 /* ControlMessageTests.swift */; };
+		A75B1487965E3A1F751DBC0C /* MicStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC842AF1926B0A19A199FFE0 /* MicStore.swift */; };
+		CB537A14DBBA68EDE2B905A4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2C8BEA1A39575DBF3FDC16 /* ContentView.swift */; };
+		CBD1FC8D6171836CEAA5A9FC /* StoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */; };
+		D30A1AD09AF3A2C11695B90E /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */; };
+		D91F6B2899BCDC16787AD28B /* FrameChunker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B465FF98A13E162EA148DAF1 /* FrameChunker.swift */; };
+		E7B218736230549A9E0BFB5D /* HandshakeReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */; };
+		FBA3DB7F5656D8CA31F5D4C4 /* ControlMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBD218997239BAC5788A81F /* ControlMessage.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		25DE08456B6B235F6AF85B56 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B82D926762E09CBD6195F50E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8F22A0F97331466C40A5B343;
+			remoteInfo = RemoteMicrophone;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		07DE0698ED6D8958EA4ABBBD /* MediaSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSender.swift; sourceTree = "<group>"; };
+		0E6D3667BB3110109A01D587 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		152BE044D9006DCFF4661888 /* OpusEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpusEncoder.swift; sourceTree = "<group>"; };
+		26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducer.swift; sourceTree = "<group>"; };
+		416D0F07A8E5A6A78206689C /* ControlSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlSession.swift; sourceTree = "<group>"; };
+		4A237E0ED6C90E93F83DE904 /* HandshakeReducerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducerTests.swift; sourceTree = "<group>"; };
+		4CDAFF6E671D21CC1E914062 /* MediaFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFrame.swift; sourceTree = "<group>"; };
+		4F7339310944388FA5CEA98D /* MicrophoneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneCapture.swift; sourceTree = "<group>"; };
+		5FB7531325D072C5231C65A1 /* RemoteMicrophoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMicrophoneApp.swift; sourceTree = "<group>"; };
+		6334F72920CF0DA298C0B1A8 /* MicSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicSettings.swift; sourceTree = "<group>"; };
+		6608728CD051AB666AA1C52F /* AudioLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLogicTests.swift; sourceTree = "<group>"; };
+		68AEEF4C5E412F8E578AA177 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		74F8619388EBF938CAD3C153 /* ControlServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServerTests.swift; sourceTree = "<group>"; };
+		76145E53290C720302E3AC38 /* MediaFrameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFrameTests.swift; sourceTree = "<group>"; };
+		9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionConfig.swift; sourceTree = "<group>"; };
+		9DCC23FC7CA4D730D3EEB396 /* ControlMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlMessageTests.swift; sourceTree = "<group>"; };
+		B465FF98A13E162EA148DAF1 /* FrameChunker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameChunker.swift; sourceTree = "<group>"; };
+		BCBD218997239BAC5788A81F /* ControlMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlMessage.swift; sourceTree = "<group>"; };
+		BFA13932856E74C32F16EEA4 /* RemoteMicrophoneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RemoteMicrophoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0A2C9F7CC02A2F6D45310BF /* MicState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicState.swift; sourceTree = "<group>"; };
+		D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServer.swift; sourceTree = "<group>"; };
+		DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteMicrophone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPipeline.swift; sourceTree = "<group>"; };
+		DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreLogicTests.swift; sourceTree = "<group>"; };
+		E722BB57511843290E9FAAF5 /* StatusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusViews.swift; sourceTree = "<group>"; };
+		E9F007F779A195E9E58BCFFF /* Gain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gain.swift; sourceTree = "<group>"; };
+		EA2C8BEA1A39575DBF3FDC16 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		EC842AF1926B0A19A199FFE0 /* MicStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicStore.swift; sourceTree = "<group>"; };
+		F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMeter.swift; sourceTree = "<group>"; };
+		FE7EA586BE0722D2ADFE986B /* NetworkAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkAddress.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		293AA71AB3D950B4FFFD3C43 = {
+			isa = PBXGroup;
+			children = (
+				2A38A52EEBE7CDF247C1FDF3 /* RemoteMicrophone */,
+				3E561541F7B9D1708978A621 /* RemoteMicrophoneTests */,
+				5C687E72A056F5629845F08C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2A38A52EEBE7CDF247C1FDF3 /* RemoteMicrophone */ = {
+			isa = PBXGroup;
+			children = (
+				D98C61A48E28BADC247EA0B5 /* Audio */,
+				6B471EE70D21A1D2F7F738B8 /* Network */,
+				8279EB4192267131D95B6D11 /* Protocol */,
+				3CB72D64DAB43C23BB844EB6 /* Store */,
+				BEC59438A75E50B57B457431 /* Util */,
+				2CCF9B338F63DF47FCBE094A /* Views */,
+				0E6D3667BB3110109A01D587 /* Assets.xcassets */,
+				5FB7531325D072C5231C65A1 /* RemoteMicrophoneApp.swift */,
+			);
+			path = RemoteMicrophone;
+			sourceTree = "<group>";
+		};
+		2CCF9B338F63DF47FCBE094A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				EA2C8BEA1A39575DBF3FDC16 /* ContentView.swift */,
+				68AEEF4C5E412F8E578AA177 /* SettingsView.swift */,
+				E722BB57511843290E9FAAF5 /* StatusViews.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3CB72D64DAB43C23BB844EB6 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				6334F72920CF0DA298C0B1A8 /* MicSettings.swift */,
+				C0A2C9F7CC02A2F6D45310BF /* MicState.swift */,
+				EC842AF1926B0A19A199FFE0 /* MicStore.swift */,
+				DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		3E561541F7B9D1708978A621 /* RemoteMicrophoneTests */ = {
+			isa = PBXGroup;
+			children = (
+				6608728CD051AB666AA1C52F /* AudioLogicTests.swift */,
+				9DCC23FC7CA4D730D3EEB396 /* ControlMessageTests.swift */,
+				74F8619388EBF938CAD3C153 /* ControlServerTests.swift */,
+				4A237E0ED6C90E93F83DE904 /* HandshakeReducerTests.swift */,
+				76145E53290C720302E3AC38 /* MediaFrameTests.swift */,
+				DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */,
+			);
+			path = RemoteMicrophoneTests;
+			sourceTree = "<group>";
+		};
+		5C687E72A056F5629845F08C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */,
+				BFA13932856E74C32F16EEA4 /* RemoteMicrophoneTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6B471EE70D21A1D2F7F738B8 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */,
+				416D0F07A8E5A6A78206689C /* ControlSession.swift */,
+				07DE0698ED6D8958EA4ABBBD /* MediaSender.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		8279EB4192267131D95B6D11 /* Protocol */ = {
+			isa = PBXGroup;
+			children = (
+				BCBD218997239BAC5788A81F /* ControlMessage.swift */,
+				26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */,
+				4CDAFF6E671D21CC1E914062 /* MediaFrame.swift */,
+			);
+			path = Protocol;
+			sourceTree = "<group>";
+		};
+		BEC59438A75E50B57B457431 /* Util */ = {
+			isa = PBXGroup;
+			children = (
+				FE7EA586BE0722D2ADFE986B /* NetworkAddress.swift */,
+			);
+			path = Util;
+			sourceTree = "<group>";
+		};
+		D98C61A48E28BADC247EA0B5 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */,
+				B465FF98A13E162EA148DAF1 /* FrameChunker.swift */,
+				E9F007F779A195E9E58BCFFF /* Gain.swift */,
+				F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */,
+				4F7339310944388FA5CEA98D /* MicrophoneCapture.swift */,
+				152BE044D9006DCFF4661888 /* OpusEncoder.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		115CEFC6036E5FC89CBF0AFC /* RemoteMicrophoneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DBE4BCF43C65C5E1ABFD4D22 /* Build configuration list for PBXNativeTarget "RemoteMicrophoneTests" */;
+			buildPhases = (
+				73D14F985641D44B210F4B4D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3932D66047E1CF3AD858A3D5 /* PBXTargetDependency */,
+			);
+			name = RemoteMicrophoneTests;
+			packageProductDependencies = (
+			);
+			productName = RemoteMicrophoneTests;
+			productReference = BFA13932856E74C32F16EEA4 /* RemoteMicrophoneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8F22A0F97331466C40A5B343 /* RemoteMicrophone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9815460A1C503CDE3150835 /* Build configuration list for PBXNativeTarget "RemoteMicrophone" */;
+			buildPhases = (
+				8EF718F74B639A399AD1A8C8 /* Sources */,
+				BCFDA6557EA60EB3626E90B0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RemoteMicrophone;
+			packageProductDependencies = (
+			);
+			productName = RemoteMicrophone;
+			productReference = DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B82D926762E09CBD6195F50E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					115CEFC6036E5FC89CBF0AFC = {
+						DevelopmentTeam = JW5SC3NYUV;
+						ProvisioningStyle = Automatic;
+					};
+					8F22A0F97331466C40A5B343 = {
+						DevelopmentTeam = JW5SC3NYUV;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 97706C52A8F31E2DBC977F03 /* Build configuration list for PBXProject "RemoteMicrophone" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 293AA71AB3D950B4FFFD3C43;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5C687E72A056F5629845F08C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8F22A0F97331466C40A5B343 /* RemoteMicrophone */,
+				115CEFC6036E5FC89CBF0AFC /* RemoteMicrophoneTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BCFDA6557EA60EB3626E90B0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A47383B015C9CDEF607B546 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		73D14F985641D44B210F4B4D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				190A7F0D4B5EFE825186E2D1 /* AudioLogicTests.swift in Sources */,
+				95A9A3B665830F467D93D7DA /* ControlMessageTests.swift in Sources */,
+				6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */,
+				0DD0A2B14FB76DBC088DF968 /* HandshakeReducerTests.swift in Sources */,
+				7A2C0298461E77ABDF1C5B61 /* MediaFrameTests.swift in Sources */,
+				CBD1FC8D6171836CEAA5A9FC /* StoreLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8EF718F74B639A399AD1A8C8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3313AECC95F5DA9192DFE1B8 /* AudioSessionConfig.swift in Sources */,
+				CB537A14DBBA68EDE2B905A4 /* ContentView.swift in Sources */,
+				FBA3DB7F5656D8CA31F5D4C4 /* ControlMessage.swift in Sources */,
+				69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */,
+				6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */,
+				D91F6B2899BCDC16787AD28B /* FrameChunker.swift in Sources */,
+				4BB31822A874D6430DD47F3F /* Gain.swift in Sources */,
+				E7B218736230549A9E0BFB5D /* HandshakeReducer.swift in Sources */,
+				D30A1AD09AF3A2C11695B90E /* LevelMeter.swift in Sources */,
+				74EAF51E2D4DC3F88A6941BD /* MediaFrame.swift in Sources */,
+				2679556D7F1019D1E4595799 /* MediaSender.swift in Sources */,
+				4E01F06E6C17A5A52FE65CE8 /* MicSettings.swift in Sources */,
+				5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */,
+				A75B1487965E3A1F751DBC0C /* MicStore.swift in Sources */,
+				1F912FA3264517CD066D2B28 /* MicrophoneCapture.swift in Sources */,
+				34B537CCC399691095F0382B /* NetworkAddress.swift in Sources */,
+				793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */,
+				2C58D9FAF756E9CAB88CEFC7 /* RemoteMicrophoneApp.swift in Sources */,
+				43BDCD5CD24D2A921D6762E7 /* SettingsView.swift in Sources */,
+				31D057104AABF3476B6941E8 /* StatusViews.swift in Sources */,
+				112C6F93C8C4410933862447 /* StreamPipeline.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3932D66047E1CF3AD858A3D5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8F22A0F97331466C40A5B343 /* RemoteMicrophone */;
+			targetProxy = 25DE08456B6B235F6AF85B56 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1869BC8F5837A1AAD5528650 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Remote Mic";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Remote Mic sends microphone audio to your computer on the local network.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Remote Mic streams your microphone to your computer over Wi-Fi.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemic;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		648672CC644112BD50C11493 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemicTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RemoteMicrophone.app/RemoteMicrophone";
+			};
+			name = Debug;
+		};
+		7283D4D8F21815F86513F01F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemicTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RemoteMicrophone.app/RemoteMicrophone";
+			};
+			name = Release;
+		};
+		8C938C11FF79D2D5F0182D9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Remote Mic";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Remote Mic sends microphone audio to your computer on the local network.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Remote Mic streams your microphone to your computer over Wi-Fi.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemic;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AF8C52C881468207A9D9CF63 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = JW5SC3NYUV;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		DF6AE18528A522059B95AA94 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = JW5SC3NYUV;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		97706C52A8F31E2DBC977F03 /* Build configuration list for PBXProject "RemoteMicrophone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF8C52C881468207A9D9CF63 /* Debug */,
+				DF6AE18528A522059B95AA94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DBE4BCF43C65C5E1ABFD4D22 /* Build configuration list for PBXNativeTarget "RemoteMicrophoneTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				648672CC644112BD50C11493 /* Debug */,
+				7283D4D8F21815F86513F01F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F9815460A1C503CDE3150835 /* Build configuration list for PBXNativeTarget "RemoteMicrophone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8C938C11FF79D2D5F0182D9A /* Debug */,
+				1869BC8F5837A1AAD5528650 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B82D926762E09CBD6195F50E /* Project object */;
+}

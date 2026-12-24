@@ -1,0 +1,79 @@
+import Foundation
+import Testing
+@testable import RemoteMicrophone
+
+struct StoreLogicTests {
+    @Test func phaseFollowsServerEvents() {
+        var phase = MicPhase.idle
+        phase = MicPhaseLogic.next(phase, event: .listening(port: 1488), controlPort: 1488)
+        #expect(phase == .listening(port: 1488))
+        phase = MicPhaseLogic.next(phase, event: .clientConnected("10.0.0.5"), controlPort: 1488)
+        #expect(phase == .clientConnected(host: "10.0.0.5"))
+        phase = MicPhaseLogic.next(phase, event: .streamingStarted(host: "10.0.0.5", mediaPort: 49152), controlPort: 1488)
+        #expect(phase == .streaming(host: "10.0.0.5", mediaPort: 49152))
+        #expect(phase.isStreaming)
+        phase = MicPhaseLogic.next(phase, event: .streamingStopped, controlPort: 1488)
+        #expect(phase == .clientConnected(host: "10.0.0.5"))
+        phase = MicPhaseLogic.next(phase, event: .clientDisconnected, controlPort: 1488)
+        #expect(phase == .listening(port: 1488))
+        phase = MicPhaseLogic.next(phase, event: .clientDisconnected, controlPort: 1488)
+        #expect(phase == .listening(port: 1488))
+        phase = MicPhaseLogic.next(phase, event: .failed("boom"), controlPort: 1488)
+        #expect(phase == .error("boom"))
+        #expect(!phase.isActive)
+        #expect(MicPhaseLogic.next(.idle, event: .streamingStopped, controlPort: 1) == .idle)
+    }
+
+    @Test func phaseTitles() {
+        #expect(MicPhase.idle.title == "Off")
+        #expect(MicPhase.listening(port: 1488).title.contains("1488"))
+        #expect(MicPhase.clientConnected(host: "pc").title.contains("pc"))
+        #expect(MicPhase.streaming(host: "pc", mediaPort: 1).title == "Streaming to pc")
+        #expect(MicPhase.error("x").title == "x")
+        #expect(MicPhase.listening(port: 1).isActive)
+    }
+
+    @Test func statsDuration() {
+        var stats = StreamStats()
+        stats.packetsSent = 150
+        #expect(stats.seconds == 3)
+        #expect(StatsRow.duration(65) == "01:05")
+        #expect(StatsRow.kilobytes(2048) == "2 KB")
+    }
+
+    @Test func settingsPersistRoundTrip() {
+        let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
+        let store = SettingsStore(defaults: defaults)
+        #expect(store.settings == MicSettings())
+        store.settings.controlPort = 2000
+        store.settings.gainDecibels = 6
+        #expect(SettingsStore.load(from: defaults).controlPort == 2000)
+        #expect(SettingsStore(defaults: defaults).settings.gainDecibels == 6)
+    }
+
+    @Test func settingsLogic() {
+        #expect(SettingsLogic.port(from: " 1488 ") == 1488)
+        #expect(SettingsLogic.port(from: "80") == nil)
+        #expect(SettingsLogic.port(from: "70000") == nil)
+        #expect(SettingsLogic.port(from: "abc") == nil)
+        #expect(SettingsLogic.gainLabel(0) == "0 dB")
+        #expect(SettingsLogic.gainLabel(6) == "+6 dB")
+        #expect(SettingsLogic.gainLabel(-3) == "-3 dB")
+    }
+
+    @Test func addressPickingPrefersWifi() {
+        let candidates = [("lo0", "127.0.0.1"), ("en2", "192.168.1.9"), ("en0", "10.0.0.50"), ("awdl0", "169.254.3.3")]
+        #expect(NetworkAddress.pick(from: candidates) == "10.0.0.50")
+        #expect(NetworkAddress.pick(from: [("lo0", "127.0.0.1"), ("en2", "192.168.1.9")]) == "192.168.1.9")
+        #expect(NetworkAddress.pick(from: [("lo0", "127.0.0.1")]) == nil)
+        #expect(NetworkAddress.wifiIPv4() != "127.0.0.1")
+    }
+
+    @Test func autostartDecision() {
+        var settings = MicSettings()
+        #expect(!LaunchOptions.shouldAutostart(settings: settings, arguments: ["app"]))
+        #expect(LaunchOptions.shouldAutostart(settings: settings, arguments: ["app", "--autostart"]))
+        settings.startOnLaunch = true
+        #expect(LaunchOptions.shouldAutostart(settings: settings, arguments: ["app"]))
+    }
+}
