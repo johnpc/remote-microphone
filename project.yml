@@ -22,6 +22,12 @@ targets:
     platform: iOS
     sources:
       - path: RemoteMicrophone
+    info:
+      path: RemoteMicrophone/Info.plist
+      properties:
+        # Keeps the mic (and our TCP listener) alive when the screen locks.
+        # Not expressible as an INFOPLIST_KEY_ build setting, hence a real plist.
+        UIBackgroundModes: [audio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic
@@ -35,7 +41,6 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Remote Mic streams your microphone to your computer over Wi-Fi."
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Remote Mic sends microphone audio to your computer on the local network."
-        INFOPLIST_KEY_UIBackgroundModes: audio
         TARGETED_DEVICE_FAMILY: "1,2"
 
   RemoteMicrophoneTests:

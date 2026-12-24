@@ -43,7 +43,7 @@ final class StreamPipeline {
 
     func start() throws {
         try AudioSessionConfig.activate(voiceProcessing: voiceProcessing)
-        let capture = MicrophoneCapture { [weak self] samples in self?.consume(samples) }
+        let capture = MicrophoneCapture { [weak self] samples in self?.ingest(samples) }
         try capture.start()
         self.capture = capture
     }
@@ -56,7 +56,7 @@ final class StreamPipeline {
 
     /// Starts sending datagrams to a PC client.
     func attach(host: String, mediaPort: UInt16) throws {
-        guard let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
+        guard mediaPort > 0, let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
         lock.lock(); defer { lock.unlock() }
         sender?.cancel()
         sender = MediaSender(host: NWEndpoint.Host(host), port: port)
@@ -70,7 +70,8 @@ final class StreamPipeline {
         sender = nil
     }
 
-    private func consume(_ samples: [Int16]) {
+    /// Entry point for captured samples (internal so tests can feed synthetic audio).
+    func ingest(_ samples: [Int16]) {
         lock.lock(); defer { lock.unlock() }
         let shaped = Gain.apply(samples, multiplier: _gainMultiplier, muted: _muted)
         for frame in chunker.append(shaped) {

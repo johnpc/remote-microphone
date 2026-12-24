@@ -7,8 +7,8 @@ THRESHOLD = 80.0
 # Thin wrappers over AVFoundation / Network / UIKit that need real hardware or
 # a window to exercise; everything that can be pure is, and is covered.
 EXCLUDED_SUFFIXES = (
-    "App.swift", "View.swift", "Views.swift", "MicStore.swift", "StreamPipeline.swift",
-    "MicrophoneCapture.swift", "AudioSessionConfig.swift", "MediaSender.swift",
+    "App.swift", "View.swift", "Views.swift", "MicStore.swift",
+    "MicrophoneCapture.swift", "AudioSessionConfig.swift",
 )
 
 
