@@ -21,6 +21,9 @@ driver keep working. README.md has the protocol tables.
 
 - Control replies: connect → `[0x00, 0x04]`, configure/start → `[0x00]`. Any
   out-of-order command → reply status `0x01` and close.
+- The CURRENT Windows client (2025) uses TCP **8125** and announces UDP **60000**
+  (`02 02 00 00 ea 60`); it sends `69` keep-alives every 500 ms and needs no reply, but
+  disconnects after ~5 s without audio. 1488/49152 are the older defaults.
 - Configure payload dialects: `02 02 00 00 <port u16>` (media port) or
   `02 02 00 00 00 03` (transport id). `HandshakeReducer.mediaPort(in:)` handles both;
   the configured media port is the fallback.

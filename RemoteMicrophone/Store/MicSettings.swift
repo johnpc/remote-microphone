@@ -2,8 +2,10 @@ import Foundation
 
 /// Everything the user can tune. Persisted as JSON in `UserDefaults`.
 struct MicSettings: Codable, Equatable {
-    var controlPort: UInt16 = 1488
-    var mediaPort: UInt16 = 49152
+    /// Ports the current WO Mic Windows client (2025) uses. Older/third-party
+    /// clients used 1488 and 49152; both are editable in Settings.
+    var controlPort: UInt16 = 8125
+    var mediaPort: UInt16 = 60000
     var bitRate: Int = 32_000
     var gainDecibels: Float = 0
     var voiceProcessing = true
@@ -16,7 +18,7 @@ struct MicSettings: Codable, Equatable {
 
 /// Loads and saves `MicSettings`; injectable defaults for tests.
 final class SettingsStore: ObservableObject {
-    static let key = "remotemic.settings"
+    static let key = "remotemic.settings.v2"
 
     @Published var settings: MicSettings {
         didSet { save() }

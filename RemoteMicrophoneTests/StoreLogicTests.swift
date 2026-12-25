@@ -46,6 +46,7 @@ struct StoreLogicTests {
         let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
         let store = SettingsStore(defaults: defaults)
         #expect(store.settings == MicSettings())
+        #expect(MicSettings().controlPort == 8125 && MicSettings().mediaPort == 60000)
         store.settings.controlPort = 2000
         store.settings.gainDecibels = 6
         #expect(SettingsStore.load(from: defaults).controlPort == 2000)

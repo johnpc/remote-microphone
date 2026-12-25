@@ -38,8 +38,8 @@ def read_reply(sock: socket.socket, tag: int) -> bytes:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("host")
-    parser.add_argument("--control", type=int, default=1488)
-    parser.add_argument("--media", type=int, default=49152)
+    parser.add_argument("--control", type=int, default=8125)
+    parser.add_argument("--media", type=int, default=60000)
     parser.add_argument("--seconds", type=float, default=5)
     parser.add_argument("--dialect", choices=["port", "transport"], default="port",
                         help="what the stock client puts in the configure payload")

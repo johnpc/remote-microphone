@@ -12,7 +12,7 @@ struct SettingsView: View {
                     PortField(title: "Control port (TCP)", value: $settingsStore.settings.controlPort)
                     PortField(title: "Media port (UDP)", value: $settingsStore.settings.mediaPort)
                 } header: { Text("Network") } footer: {
-                    Text("Match these to the PC client. WO Mic defaults are 1488 and 49152.")
+                    Text("Match these to the PC client. The current WO Mic client uses 8125 and 60000; older clients used 1488 and 49152.")
                 }
 
                 Section("Audio") {

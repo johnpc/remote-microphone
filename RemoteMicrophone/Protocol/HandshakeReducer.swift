@@ -4,7 +4,10 @@ import Foundation
 ///
 /// The PC client drives it: connect → configure → start. The phone (us) answers
 /// each step and, once started, pushes Opus frames over UDP to the client's
-/// address on the negotiated media port.
+/// address on the negotiated media port. Captured from the 2025 Windows client:
+/// `65` payload `04 06 01 00 00 00`, `66` payload `02 02 00 00 ea 60` (UDP
+/// 60000), `67` empty, then `69` every 500 ms (no reply expected; the client
+/// drops the link after ~5 s without audio, not without replies).
 enum HandshakePhase: Equatable {
     case awaitingConnect
     case connected

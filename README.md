@@ -11,12 +11,14 @@ app replaces the phone side, and every setting is yours to change.
 2. In the WO Mic client on the PC choose **Wi-Fi**, enter that address, connect.
 3. Talk. The PC's "Microphone (WO Mic Device)" now carries your phone's audio.
 
-Protocol (all big-endian):
+Protocol (all big-endian), verified against the June 2025 `WOMicClient.exe`: it sends
+`65 04 06 01 00 00 00`, `66 02 02 00 00 ea 60`, `67`, then `69` every 500 ms, and
+drops the connection after about 5 s without audio datagrams.
 
 | Channel | Transport | Layout |
 |---|---|---|
-| Control | TCP, phone listens on `1488` | `[tag][len:u32][payload]`; PC sends `0x65` connect → `0x66` configure → `0x67` start, phone answers each with status `0x00` (`0x65` also returns framing `0x04`); `0x69` is a keep-alive |
-| Media | UDP, phone → PC `49152` | one 20 ms Opus frame per datagram: `04 00 | len:u16 | seq:u16 | ts:u32 | flags:u8 | opus`, 48 kHz mono |
+| Control | TCP, phone listens on `8125` (older clients: `1488`) | `[tag][len:u32][payload]`; PC sends `0x65` connect → `0x66` configure → `0x67` start, phone answers each with status `0x00` (`0x65` also returns framing `0x04`); `0x69` is a keep-alive |
+| Media | UDP, phone → PC `60000` as announced in the configure payload (older clients: `49152`) | one 20 ms Opus frame per datagram: `04 00 | len:u16 | seq:u16 | ts:u32 | flags:u8 | opus`, 48 kHz mono |
 
 ## Settings
 

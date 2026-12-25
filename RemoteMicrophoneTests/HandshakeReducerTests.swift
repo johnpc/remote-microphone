@@ -22,6 +22,21 @@ struct HandshakeReducerTests {
         #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000)])
     }
 
+    @Test func realWindowsClientHandshake() {
+        // Bytes captured from WOMicClient.exe (June 2025 build) on 2026-12-24.
+        var phase = HandshakePhase.awaitingConnect
+        var effects: [HandshakeEffect]
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.connect, payload: [0x04, 0x06, 0x01, 0, 0, 0]))
+        #expect(effects == [.reply(ControlMessage(.connect, payload: [0x00, 0x04]))])
+        (phase, _) = reducer.reduce(phase, ControlMessage(.configure, payload: [0x02, 0x02, 0, 0, 0xEA, 0x60]))
+        #expect(phase == .configured(mediaPort: 60000))
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
+        #expect(phase == .streaming(mediaPort: 60000))
+        #expect(effects.contains(.startStreaming(mediaPort: 60000)))
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
+        #expect(phase == .streaming(mediaPort: 60000) && effects.isEmpty)
+    }
+
     @Test func transportIdDialectFallsBackToDefaultPort() {
         let (phase, _) = reducer.reduce(.connected, ControlMessage(.configure, payload: [2, 2, 0, 0, 0, 3]))
         #expect(phase == .configured(mediaPort: 49152))
