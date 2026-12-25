@@ -22,6 +22,8 @@ struct HandshakeSession: Equatable {
     var isRemoteMic = false
     /// Present when the receiver offered a public key and we agreed on a media key.
     var cipher: FrameCipher?
+    /// Media rides inside the control TCP stream (USB tunnel) instead of UDP.
+    var mediaOverTCP = false
 }
 
 /// Loss/underrun counters a Remote Mic receiver reports back every couple of seconds.
@@ -58,7 +60,7 @@ enum HandshakePhase: Equatable {
 /// Side effects the connection layer performs after a reduction.
 enum HandshakeEffect: Equatable {
     case reply(ControlMessage)
-    case startStreaming(mediaPort: UInt16, codec: MediaCodec, cipher: FrameCipher?)
+    case startStreaming(mediaPort: UInt16, codec: MediaCodec, cipher: FrameCipher?, overTCP: Bool)
     case receiverStats(ReceiverStats)
     case stopStreaming
     case close
@@ -72,6 +74,8 @@ struct HandshakeReducer {
     static let ok: UInt8 = 0x00
     /// Hello flag bit: the sender offers (or confirms) media encryption.
     static let encryptFlag: UInt8 = 0x01
+    /// Hello flag bit: send media inside the control stream (USB / TCP tunnel).
+    static let tcpMediaFlag: UInt8 = 0x02
 
     /// Port the phone streams to when the client's configure payload does not
     /// carry one (older clients send a transport id there instead).
@@ -90,11 +94,16 @@ struct HandshakeReducer {
         case (.connectV2, .awaitingConnect):
             let codec = Self.codec(in: message.payload)
             var session = HandshakeSession(codec: codec, isRemoteMic: true)
-            var reply: [UInt8] = [Self.ok, Self.wifiFraming, codec.rawValue]
+            session.mediaOverTCP = Self.flags(in: message.payload) & Self.tcpMediaFlag != 0
+            var flags: UInt8 = session.mediaOverTCP ? Self.tcpMediaFlag : 0
+            var key: [UInt8] = []
             if let peer = Self.publicKey(in: message.payload), let agreed = keyAgreement.respond(peer) {
                 session.cipher = agreed.cipher
-                reply += [Self.encryptFlag] + Array(agreed.ourPublicKey)
+                flags |= Self.encryptFlag
+                key = Array(agreed.ourPublicKey)
             }
+            var reply: [UInt8] = [Self.ok, Self.wifiFraming, codec.rawValue]
+            if flags != 0 { reply += [flags] + key }
             return (.connected(session), [.reply(ControlMessage(.connectV2, payload: reply))])
         case (.configure, .connected(let session)):
             let port = Self.mediaPort(in: message.payload) ?? defaultMediaPort
@@ -102,7 +111,7 @@ struct HandshakeReducer {
         case (.start, .configured(let port, let session)):
             return (.streaming(mediaPort: port, session: session),
                     [.reply(ControlMessage(.start, payload: [Self.ok])),
-                     .startStreaming(mediaPort: port, codec: session.codec, cipher: session.cipher)])
+                     .startStreaming(mediaPort: port, codec: session.codec, cipher: session.cipher, overTCP: session.mediaOverTCP)])
         case (.receiverStats, .streaming):
             return (phase, ReceiverStats(payload: message.payload).map { [.receiverStats($0)] } ?? [])
         case (.keepAlive, .streaming(_, let session)) where session.isRemoteMic:
@@ -132,9 +141,14 @@ struct HandshakeReducer {
         return codec
     }
 
+    /// v2 hello flags byte (0 when the receiver sent only `[version, codec]`).
+    static func flags(in payload: Data) -> UInt8 {
+        payload.count >= 3 ? payload[payload.startIndex + 2] : 0
+    }
+
     /// v2 hello: `[version, codec, flags, pubkey(32)]` → the receiver's X25519 public key, if offered.
     static func publicKey(in payload: Data) -> Data? {
-        guard payload.count >= 35, payload[payload.startIndex + 2] & encryptFlag != 0 else { return nil }
+        guard payload.count >= 35, flags(in: payload) & encryptFlag != 0 else { return nil }
         return Data(payload[payload.startIndex + 3 ..< payload.startIndex + 35])
     }
 

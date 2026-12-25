@@ -118,6 +118,7 @@ fn receives_encrypted_pcm_from_a_fake_phone_with_keepalives_and_stats() {
         keepalive_interval: Duration::from_millis(100),
         media_timeout: Duration::from_secs(3),
         encrypt: true,
+        tcp_media: false,
     };
     let result = session::run(&cfg, &mut sink, &stop, &|_| {});
     let echoes = phone.join().unwrap();
@@ -140,5 +141,68 @@ fn receives_encrypted_pcm_from_a_fake_phone_with_keepalives_and_stats() {
             .collect::<Vec<_>>()
     );
     assert!(echoes >= 1);
+    stop.store(true, Ordering::Relaxed);
+}
+
+/// USB / tunnel mode: the fake phone wraps every datagram in a 0x74 control message.
+fn spawn_tcp_media_phone(listener: TcpListener, frames: u16) -> thread::JoinHandle<()> {
+    thread::spawn(move || {
+        let (mut s, _) = listener.accept().unwrap();
+        let (tag, p) = read_msg(&mut s);
+        assert_eq!(tag, protocol::TAG_CONNECT_V2);
+        assert_eq!(p[2] & protocol::FLAG_TCP_MEDIA, protocol::FLAG_TCP_MEDIA);
+        s.write_all(&answer(
+            protocol::TAG_CONNECT_V2,
+            &[0, 4, 1, protocol::FLAG_TCP_MEDIA],
+        ))
+        .unwrap();
+        let (tag, _) = read_msg(&mut s);
+        assert_eq!(tag, protocol::TAG_CONFIGURE);
+        s.write_all(&answer(protocol::TAG_CONFIGURE, &[0])).unwrap();
+        let (tag, _) = read_msg(&mut s);
+        assert_eq!(tag, protocol::TAG_START);
+        s.write_all(&answer(protocol::TAG_START, &[0])).unwrap();
+        for seq in 0..frames {
+            let pcm: Vec<u8> = (0..960i16)
+                .flat_map(|i| (i + seq as i16).to_le_bytes())
+                .collect();
+            let d = protocol::build_media(seq, seq as u32 * 20, Codec::Pcm16, &pcm);
+            s.write_all(&protocol::message(protocol::TAG_MEDIA, &d))
+                .unwrap();
+            thread::sleep(Duration::from_millis(3));
+        }
+        thread::sleep(Duration::from_millis(300));
+    })
+}
+
+#[test]
+fn receives_media_over_the_control_stream_in_tunnel_mode() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let phone_addr = listener.local_addr().unwrap();
+    let phone = spawn_tcp_media_phone(listener, 30);
+    let collected = Arc::new(Mutex::new(Vec::new()));
+    let mut sink = Collect(collected.clone());
+    let stop = AtomicBool::new(false);
+    let cfg = SessionConfig {
+        phone: phone_addr,
+        media_port: 1,
+        codec: Codec::Pcm16,
+        legacy_hello: false,
+        keepalive_interval: Duration::from_millis(100),
+        media_timeout: Duration::from_secs(2),
+        encrypt: false,
+        tcp_media: true,
+    };
+    let result = session::run(&cfg, &mut sink, &stop, &|_| {});
+    phone.join().unwrap();
+    assert!(result.is_err());
+    let got = collected.lock().unwrap();
+    assert_eq!(
+        got.len(),
+        30,
+        "every frame arrives, in order, with no UDP socket at all"
+    );
+    assert!(got.windows(2).all(|w| w[1].0 == w[0].0 + 1));
+    assert_eq!(got[5].1[0], 5);
     stop.store(true, Ordering::Relaxed);
 }

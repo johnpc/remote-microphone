@@ -37,7 +37,7 @@ struct EncryptionTests {
         var next = phase
         (next, _) = reducer.reduce(next, ControlMessage(.configure, payload: [2, 2, 0, 0, 0xEA, 0x60]))
         let (_, startEffects) = reducer.reduce(next, ControlMessage(.start))
-        #expect(startEffects.contains(.startStreaming(mediaPort: 60000, codec: .pcm16, cipher: cipher)))
+        #expect(startEffects.contains(.startStreaming(mediaPort: 60000, codec: .pcm16, cipher: cipher, overTCP: false)))
         // No key offered → plain session.
         let (plain, _) = reducer.reduce(.awaitingConnect, ControlMessage(.connectV2, payload: [1, 1]))
         if case .connected(let s) = plain { #expect(s.cipher == nil) } else { Issue.record("plain session missing") }

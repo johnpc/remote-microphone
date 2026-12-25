@@ -19,7 +19,7 @@ struct HandshakeReducerTests {
 
         (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
         #expect(phase == .streaming(mediaPort: 50000))
-        #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000, codec: .opus, cipher: nil)])
+        #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000, codec: .opus, cipher: nil, overTCP: false)])
     }
 
     @Test func remoteMicReceiverNegotiatesPCMAndGetsKeepAliveEchoes() {
@@ -32,7 +32,7 @@ struct HandshakeReducerTests {
         (phase, _) = reducer.reduce(phase, ControlMessage(.configure, payload: [2, 2, 0, 0, 0xEA, 0x60]))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
         #expect(phase == .streaming(mediaPort: 60000, session: session))
-        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .pcm16, cipher: nil)))
+        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .pcm16, cipher: nil, overTCP: false)))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
         #expect(effects == [.reply(ControlMessage(.keepAlive))])
         #expect(HandshakeReducer.codec(in: Data([1, 9])) == .opus)
@@ -50,7 +50,7 @@ struct HandshakeReducerTests {
         #expect(phase == .configured(mediaPort: 60000))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
         #expect(phase == .streaming(mediaPort: 60000))
-        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .opus, cipher: nil)))
+        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .opus, cipher: nil, overTCP: false)))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
         #expect(phase == .streaming(mediaPort: 60000) && effects.isEmpty)
     }

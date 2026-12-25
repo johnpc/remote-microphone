@@ -36,7 +36,7 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Encrypted transport (X25519 + HKDF + ChaCha20-Poly1305 per datagram) and keep-alive echoes; receiver reports loss/underruns back and the phone shows "N lost"
 - [x] Local backup recording while streaming (WAV in Files → Remote Mic → Recordings)
 - [x] Apple Watch companion (status, meter, Mute or Hold-to-talk, Start/Stop) over WatchConnectivity
-- [ ] USB transport (needs a usbmuxd-style tunnel on the PC side)
+- [x] USB / tunnel transport: media rides inside the control TCP stream (hello flag 0x02, tag 0x74). On the PC run `iproxy 8125 8125` (libimobiledevice / Apple Devices) then `remotemic-receiver --phone 127.0.0.1 --tcp-media`. Loopback-tested; cable test pending (phone not plugged into a computer)
 
 ## Not feasible
 - Bluetooth RFCOMM/SPP transport: iOS does not expose RFCOMM to third-party apps without MFi hardware. Bluetooth headsets still work as the *input* (HFP) while audio goes to the PC over Wi-Fi.

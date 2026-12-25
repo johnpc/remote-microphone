@@ -25,7 +25,7 @@ final class StreamPipeline {
     private var report = FrameReport(level: 0, clipped: false, gateOpen: false)
     private var framesSinceReport = 0
     private let lock = NSLock()
-    private var sender: MediaSender?
+    private var sender: MediaTransport?
     private var codec: MediaCodec = .opus
     private var cipher: FrameCipher?
     private var processor: AudioProcessor
@@ -110,13 +110,20 @@ final class StreamPipeline {
     /// Starts sending datagrams to a PC client, encoded as the client negotiated.
     func attach(host: String, mediaPort: UInt16, codec: MediaCodec = .opus, cipher: FrameCipher? = nil) throws {
         guard mediaPort > 0, let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
+        let udp = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
+        attach(transport: udp, codec: codec, cipher: cipher)
+    }
+
+    /// Streams through any transport (UDP sender, or the control TCP stream for USB tunnels).
+    func attach(transport: MediaTransport, codec: MediaCodec, cipher: FrameCipher?) {
         lock.lock(); defer { lock.unlock() }
         self.codec = codec
         self.cipher = cipher
         sender?.cancel()
-        sender = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
+        sender = transport
         framer.reset()
         stats = StreamStats(startedAt: Date())
+        if transport is TCPMediaTransport { onPathState?(.ready) }
     }
 
     func detach() {

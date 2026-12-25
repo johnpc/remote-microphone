@@ -177,11 +177,15 @@ final class MicStore: ObservableObject {
         switch event {
         case .receiverStats(let stats):
             receiverStats = stats
-        case .streamingStarted(let host, let mediaPort, let codec, let cipher):
+        case .streamingStarted(let host, let mediaPort, let codec, let cipher, let overTCP):
             receiverStats = nil
             isEncrypted = cipher != nil
-            do { try pipeline?.attach(host: host, mediaPort: mediaPort, codec: codec, cipher: cipher) } catch {
-                phase = .error("Bad media port \(mediaPort)")
+            if overTCP, let transport = server?.tcpMediaTransport {
+                pipeline?.attach(transport: transport, codec: codec, cipher: cipher)
+            } else {
+                do { try pipeline?.attach(host: host, mediaPort: mediaPort, codec: codec, cipher: cipher) } catch {
+                    phase = .error("Bad media port \(mediaPort)")
+                }
             }
             session.connected(host: host)
             watchdog.start(host: host)

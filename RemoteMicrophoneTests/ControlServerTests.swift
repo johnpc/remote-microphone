@@ -20,7 +20,7 @@ struct ControlServerTests {
         #expect(configured == ControlMessage(.configure, payload: [0x00]))
         let started = try await client.exchange(ControlMessage(.start))
         #expect(started == ControlMessage(.start, payload: [0x00]))
-        try await events.wait(for: .streamingStarted(host: "127.0.0.1", mediaPort: 49152, codec: .opus, cipher: nil))
+        try await events.wait(for: .streamingStarted(host: "127.0.0.1", mediaPort: 49152, codec: .opus, cipher: nil, overTCP: false))
 
         client.cancel()
         try await events.wait(for: .clientDisconnected)
@@ -84,6 +84,11 @@ final class FakePCClient {
 
     func exchange(_ message: ControlMessage) async throws -> ControlMessage {
         try await send(message.encoded)
+        return try await receiveMessage()
+    }
+
+    /// Reads one control message the phone pushes without a request (media, stats).
+    func receiveMessage() async throws -> ControlMessage {
         let header = try await receive(exactly: ControlMessage.headerLength)
         let length = Int(UInt32(bigEndianBytes: header[1 ..< 5]))
         let payload = length > 0 ? try await receive(exactly: length) : Data()

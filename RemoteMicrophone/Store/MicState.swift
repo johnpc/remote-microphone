@@ -87,7 +87,7 @@ enum MicPhaseLogic {
             if case .paused = phase { return .paused(host: host, reason: callPause) }
             return .clientConnected(host: host)
         case .receiverStats: return phase
-        case .streamingStarted(let host, let mediaPort, _, _):
+        case .streamingStarted(let host, let mediaPort, _, _, _):
             if case .paused = phase { return .paused(host: host, reason: callPause) }
             return .streaming(host: host, mediaPort: mediaPort)
         case .streamingStopped:

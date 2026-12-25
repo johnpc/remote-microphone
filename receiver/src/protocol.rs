@@ -14,6 +14,10 @@ pub const TAG_RECEIVER_STATS: u8 = 0x73;
 pub const PROTOCOL_VERSION: u8 = 2;
 /// Hello flag: we offer media encryption and append our X25519 public key.
 pub const FLAG_ENCRYPT: u8 = 0x01;
+/// Hello flag: send media inside the control stream (USB / TCP tunnel), as `TAG_MEDIA` messages.
+pub const FLAG_TCP_MEDIA: u8 = 0x02;
+/// Phone → receiver: one media datagram wrapped in a control message.
+pub const TAG_MEDIA: u8 = 0x74;
 pub const SAMPLE_RATE: u32 = 48_000;
 pub const MEDIA_HEADER_LEN: usize = 11;
 
@@ -46,9 +50,23 @@ pub fn message(tag: u8, payload: &[u8]) -> Vec<u8> {
 /// The three handshake messages a Remote Mic receiver sends, in order.
 /// With a public key the hello is `[version, codec, FLAG_ENCRYPT, pubkey(32)]`.
 pub fn hello_v2(codec: Codec, public_key: Option<&[u8; 32]>) -> Vec<u8> {
+    hello_v2_with(codec, public_key, false)
+}
+
+/// Hello with explicit TCP-media request; flags byte = encrypt | tcp_media.
+pub fn hello_v2_with(codec: Codec, public_key: Option<&[u8; 32]>, tcp_media: bool) -> Vec<u8> {
     let mut p = vec![PROTOCOL_VERSION, codec as u8];
+    let mut flags = 0u8;
+    if public_key.is_some() {
+        flags |= FLAG_ENCRYPT;
+    }
+    if tcp_media {
+        flags |= FLAG_TCP_MEDIA;
+    }
+    if flags != 0 {
+        p.push(flags);
+    }
     if let Some(pk) = public_key {
-        p.push(FLAG_ENCRYPT);
         p.extend_from_slice(pk);
     }
     message(TAG_CONNECT_V2, &p)

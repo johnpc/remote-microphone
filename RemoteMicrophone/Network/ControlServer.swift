@@ -7,7 +7,7 @@ enum ControlServerEvent: Equatable {
     case listening(port: UInt16)
     case failed(String)
     case clientConnected(String)
-    case streamingStarted(host: String, mediaPort: UInt16, codec: MediaCodec, cipher: FrameCipher?)
+    case streamingStarted(host: String, mediaPort: UInt16, codec: MediaCodec, cipher: FrameCipher?, overTCP: Bool)
     case receiverStats(ReceiverStats)
     case streamingStopped
     case clientDisconnected
@@ -48,6 +48,11 @@ final class ControlServer {
         } catch {
             onEvent(.failed("Could not listen on port \(port): \(error.localizedDescription)"))
         }
+    }
+
+    /// Transport that writes media into the active client's control stream (TCP-media sessions).
+    var tcpMediaTransport: MediaTransport? {
+        session.map { session in TCPMediaTransport { data in session.sendRaw(data) } }
     }
 
     func stop() {

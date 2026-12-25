@@ -26,6 +26,17 @@ datagrams `04 00 | len | seq | ts | codec | payload`, PCM16 LE 48 kHz mono; the 
 echoes our 0x69 keep-alives. `cargo test` runs unit tests and a loopback end-to-end
 test against a fake phone.
 
+## USB (zero-jitter) mode
+
+UDP cannot cross a USB tunnel, so in tunnel mode the phone sends every datagram inside the
+control TCP connection (`0x74` messages; ordered, no loss). With libimobiledevice (or Apple's
+usbmuxd on macOS) forward the phone's control port, then point the receiver at it:
+
+```
+iproxy 8125 8125                                   # phone port 8125 → localhost:8125 over USB
+remotemic-receiver --phone 127.0.0.1 --tcp-media   # Windows: add --device "CABLE Input"
+```
+
 ## Windows notes
 
 - Windows Firewall silently adds **Block** rules for a new program the first time it listens

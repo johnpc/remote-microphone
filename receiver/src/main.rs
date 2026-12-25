@@ -46,6 +46,10 @@ struct Args {
     /// Show a system-tray icon with status, Pause/Resume and Quit.
     #[arg(long)]
     tray: bool,
+    /// USB / tunnel mode: media rides inside the TCP control connection (no UDP).
+    /// Pair with `iproxy 8125 8125` (libimobiledevice) and `--phone 127.0.0.1`.
+    #[arg(long)]
+    tcp_media: bool,
 }
 
 fn main() -> Result<()> {
@@ -135,6 +139,7 @@ fn run_loop(
             keepalive_interval: Duration::from_millis(500),
             media_timeout: Duration::from_secs(5),
             encrypt: !args.plaintext,
+            tcp_media: args.tcp_media,
         };
         let mut sink = jitter.clone();
         match session::run(&cfg, &mut sink, stop, &|m| status(m.to_string())) {

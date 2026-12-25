@@ -29,6 +29,11 @@ final class ControlSession {
         connection.start(queue: queue)
     }
 
+    /// Writes already-encoded bytes (media messages) to the client.
+    func sendRaw(_ data: Data) {
+        connection.send(content: data, completion: .idempotent)
+    }
+
     func close() {
         apply(reducer.disconnected(phase))
         connection.cancel()
@@ -78,8 +83,8 @@ final class ControlSession {
             switch effect {
             case .reply(let message):
                 connection.send(content: message.encoded, completion: .idempotent)
-            case .startStreaming(let mediaPort, let codec, let cipher):
-                onEvent(.streamingStarted(host: peerHost, mediaPort: mediaPort, codec: codec, cipher: cipher))
+            case .startStreaming(let mediaPort, let codec, let cipher, let overTCP):
+                onEvent(.streamingStarted(host: peerHost, mediaPort: mediaPort, codec: codec, cipher: cipher, overTCP: overTCP))
             case .receiverStats(let stats):
                 onEvent(.receiverStats(stats))
             case .stopStreaming:

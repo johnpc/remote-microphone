@@ -11,6 +11,7 @@ struct ControlMessage: Equatable {
         case keepAlive = 0x69    // "i": heartbeat / disconnect notice, no reply
         case connectV2 = 0x72    // "r": Remote Mic hello [version, codec, flags?, pubkey32?]; reply [status, framing, codec, flags?, pubkey32?]
         case receiverStats = 0x73 // "s": receiver → phone [datagrams u32, lost u32, underruns u32], no reply
+        case media = 0x74         // "t": phone → receiver, one media datagram (USB / TCP-tunnel mode)
     }
 
     static let headerLength = 5

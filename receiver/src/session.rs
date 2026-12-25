@@ -22,6 +22,8 @@ pub struct SessionConfig {
     pub media_timeout: Duration,
     /// Offer X25519 + ChaCha20-Poly1305 media encryption (Remote Mic phones only).
     pub encrypt: bool,
+    /// Ask the phone to send media inside the control TCP stream (USB tunnels; no UDP).
+    pub tcp_media: bool,
 }
 
 /// Where decoded PCM goes (the jitter buffer in production, a Vec in tests).
@@ -67,7 +69,7 @@ pub fn handshake(stream: &mut TcpStream, cfg: &SessionConfig) -> Result<Negotiat
     let hello = if cfg.legacy_hello {
         protocol::hello_legacy()
     } else {
-        protocol::hello_v2(cfg.codec, keys.as_ref().map(|k| &k.public))
+        protocol::hello_v2_with(cfg.codec, keys.as_ref().map(|k| &k.public), cfg.tcp_media)
     };
     stream.write_all(&hello)?;
     let first = read_reply(stream)?;
@@ -136,9 +138,14 @@ pub fn run(
     stop: &AtomicBool,
     log: &dyn Fn(&str),
 ) -> Result<SessionStats> {
-    let udp = UdpSocket::bind(("0.0.0.0", cfg.media_port))
-        .with_context(|| format!("bind UDP {}", cfg.media_port))?;
-    udp.set_read_timeout(Some(Duration::from_millis(200)))?;
+    let udp = if cfg.tcp_media {
+        None
+    } else {
+        let socket = UdpSocket::bind(("0.0.0.0", cfg.media_port))
+            .with_context(|| format!("bind UDP {}", cfg.media_port))?;
+        socket.set_read_timeout(Some(Duration::from_millis(200)))?;
+        Some(socket)
+    };
     let mut tcp = TcpStream::connect_timeout(&cfg.phone, Duration::from_secs(5))
         .with_context(|| format!("connect {}", cfg.phone))?;
     tcp.set_read_timeout(Some(Duration::from_secs(5)))?;
@@ -146,10 +153,15 @@ pub fn run(
     let codec = negotiated.codec;
     let cipher = negotiated.cipher;
     log(&format!(
-        "connected to {} ({:?}{})",
+        "connected to {} ({:?}{}{})",
         cfg.phone,
         codec,
-        if cipher.is_some() { ", encrypted" } else { "" }
+        if cipher.is_some() { ", encrypted" } else { "" },
+        if cfg.tcp_media {
+            ", media over TCP"
+        } else {
+            ""
+        }
     ));
     tcp.set_nonblocking(true)?;
     let mut stats = SessionStats::default();
@@ -158,41 +170,22 @@ pub fn run(
     let mut last_keepalive = Instant::now();
     let mut last_media = Instant::now();
     let mut last_report = Instant::now();
-    let mut tcp_buf = [0u8; 256];
+    let mut tcp_buf = [0u8; 4096];
     while !stop.load(Ordering::Relaxed) {
-        match udp.recv_from(&mut buf) {
-            Ok((n, _)) => match protocol::parse_media(&buf[..n]) {
-                Some(frame)
-                    if frame.codec == Some(Codec::Pcm16)
-                        || (frame.codec.is_none() && codec == Codec::Pcm16) =>
-                {
-                    stats.datagrams += 1;
-                    stats.bytes += frame.payload.len() as u64;
-                    last_media = Instant::now();
-                    if frame.encrypted {
-                        match cipher
-                            .as_ref()
-                            .and_then(|c| c.open(frame.seq, frame.timestamp_ms, frame.payload))
-                        {
-                            Some(plain) => sink.push(frame.seq, &protocol::pcm16_samples(&plain)),
-                            None => stats.bad += 1,
-                        }
-                    } else {
-                        sink.push(frame.seq, &protocol::pcm16_samples(frame.payload));
+        if let Some(udp) = &udp {
+            match udp.recv_from(&mut buf) {
+                Ok((n, _)) => {
+                    if handle_datagram(&buf[..n], codec, cipher.as_ref(), sink, &mut stats) {
+                        last_media = Instant::now();
                     }
                 }
-                Some(_) => {
-                    // Opus payload: not decodable here yet; count it so the link stays up.
-                    stats.datagrams += 1;
-                    stats.bytes += (n - protocol::MEDIA_HEADER_LEN) as u64;
-                    last_media = Instant::now();
-                }
-                None => stats.bad += 1,
-            },
-            Err(e)
-                if e.kind() == std::io::ErrorKind::WouldBlock
-                    || e.kind() == std::io::ErrorKind::TimedOut => {}
-            Err(e) => return Err(e.into()),
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::WouldBlock
+                        || e.kind() == std::io::ErrorKind::TimedOut => {}
+                Err(e) => return Err(e.into()),
+            }
+        } else {
+            std::thread::sleep(Duration::from_millis(2));
         }
         if last_keepalive.elapsed() >= cfg.keepalive_interval {
             if tcp.write_all(&protocol::keepalive()).is_err() {
@@ -204,8 +197,21 @@ pub fn run(
             Ok(0) => bail!("phone closed the control connection"),
             Ok(n) => {
                 for reply in decoder.feed(&tcp_buf[..n]).map_err(|e| anyhow!(e))? {
-                    if reply.tag == protocol::TAG_KEEPALIVE {
-                        stats.keepalive_echoes += 1;
+                    match reply.tag {
+                        protocol::TAG_KEEPALIVE => stats.keepalive_echoes += 1,
+                        protocol::TAG_MEDIA => {
+                            let counted = handle_datagram(
+                                &reply.payload,
+                                codec,
+                                cipher.as_ref(),
+                                sink,
+                                &mut stats,
+                            );
+                            if counted {
+                                last_media = Instant::now();
+                            }
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -235,4 +241,43 @@ pub fn run(
         }
     }
     Ok(stats)
+}
+
+/// Parses one media datagram (from UDP or a `TAG_MEDIA` message) into the sink.
+/// Returns true when it counted as media (keeps the session alive).
+fn handle_datagram(
+    datagram: &[u8],
+    codec: Codec,
+    cipher: Option<&FrameCipher>,
+    sink: &mut dyn Sink,
+    stats: &mut SessionStats,
+) -> bool {
+    match protocol::parse_media(datagram) {
+        Some(frame)
+            if frame.codec == Some(Codec::Pcm16)
+                || (frame.codec.is_none() && codec == Codec::Pcm16) =>
+        {
+            stats.datagrams += 1;
+            stats.bytes += frame.payload.len() as u64;
+            if frame.encrypted {
+                match cipher.and_then(|c| c.open(frame.seq, frame.timestamp_ms, frame.payload)) {
+                    Some(plain) => sink.push(frame.seq, &protocol::pcm16_samples(&plain)),
+                    None => stats.bad += 1,
+                }
+            } else {
+                sink.push(frame.seq, &protocol::pcm16_samples(frame.payload));
+            }
+            true
+        }
+        Some(frame) => {
+            // Opus payload: not decodable here yet; count it so the link stays up.
+            stats.datagrams += 1;
+            stats.bytes += frame.payload.len() as u64;
+            true
+        }
+        None => {
+            stats.bad += 1;
+            false
+        }
+    }
 }
