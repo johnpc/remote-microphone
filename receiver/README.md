@@ -20,3 +20,14 @@ Protocol: TCP 8125 hello `0x72 [1, codec]` → configure (UDP port) → start; m
 datagrams `04 00 | len | seq | ts | codec | payload`, PCM16 LE 48 kHz mono; the phone
 echoes our 0x69 keep-alives. `cargo test` runs unit tests and a loopback end-to-end
 test against a fake phone.
+
+## Windows notes
+
+- Windows Firewall silently adds **Block** rules for a new program the first time it listens
+  (they show up as `remotemic-receiver.exe | Block` in `Get-NetFirewallRule`). Symptom: the
+  handshake and keep-alive echoes work but `0 datagrams` arrive. Fix once, as admin:
+  `netsh advfirewall firewall delete rule name="remotemic-receiver.exe"` and
+  `netsh advfirewall firewall add rule name="Remote Mic receiver" dir=in action=allow program="<path>\remotemic-receiver.exe"`.
+- Run it at logon: a Scheduled Task (`schtasks /create /tn RemoteMicReceiver /tr <path>\run-receiver.cmd /sc onlogon /it`)
+  where `run-receiver.cmd` loops `remotemic-receiver.exe --device "CABLE Input"` and appends to `receiver.log`.
+- VB-Cable installs silently with `VBCABLE_Setup_x64.exe -i -h` and made "CABLE Output" the default microphone.
