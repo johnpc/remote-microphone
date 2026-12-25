@@ -78,8 +78,8 @@ final class ControlSession {
             switch effect {
             case .reply(let message):
                 connection.send(content: message.encoded, completion: .idempotent)
-            case .startStreaming(let mediaPort):
-                onEvent(.streamingStarted(host: peerHost, mediaPort: mediaPort))
+            case .startStreaming(let mediaPort, let codec):
+                onEvent(.streamingStarted(host: peerHost, mediaPort: mediaPort, codec: codec))
             case .stopStreaming:
                 onEvent(.streamingStopped)
             case .close:

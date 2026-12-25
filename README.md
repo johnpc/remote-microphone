@@ -5,7 +5,15 @@ Windows PC, speaking the same wire protocol as the stock **WO Mic** Windows
 client and virtual-microphone driver. Keep the PC side you already have; this
 app replaces the phone side, and every setting is yours to change.
 
-## How it works
+## Two ways to use it
+
+1. **Remote Mic receiver (recommended, no WO Mic anywhere):** install VB-Cable (Windows) or
+   BlackHole (macOS), run `receiver/` (`remotemic-receiver`, finds the phone over Bonjour), and
+   pick "CABLE Output" / "BlackHole" as the microphone in your apps. Raw PCM, keep-alives both
+   ways, loss/underrun stats. See `receiver/README.md`.
+2. **Stock WO Mic Windows client:** keep using it; the phone speaks its protocol (below).
+
+## How it works (WO Mic client)
 
 1. Open Remote Mic, press **Start**. The screen shows the phone's Wi-Fi address.
 2. In the WO Mic client on the PC choose **Wi-Fi**, enter that address, connect.

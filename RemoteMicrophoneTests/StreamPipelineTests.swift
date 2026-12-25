@@ -160,4 +160,24 @@ final class UDPCollector: @unchecked Sendable {
         #expect(try await reports.waitForPackets(5).level > 0.1)
         pipeline.stop()
     }
+
+    @Test func pcmCodecSendsRawSamples() async throws {
+        let receiver = try UDPCollector()
+        let port = try await receiver.ready()
+        var settings = MicSettings()
+        settings.noiseGate = false
+        let pipeline = try StreamPipeline(settings: settings) { _, _ in }
+        try pipeline.attach(host: "127.0.0.1", mediaPort: port, codec: .pcm16)
+        let frame = (0 ..< 960).map { Int16(truncatingIfNeeded: $0 * 7) }
+        pipeline.ingest(frame)
+        let datagram = try await receiver.collect(count: 1)[0]
+        #expect(datagram.count == MediaFrameBuilder.headerLength + 1920)
+        #expect(datagram[10] == MediaCodec.pcm16.rawValue)
+        let sample5 = Int16(bitPattern: UInt16(datagram[11 + 10]) | UInt16(datagram[11 + 11]) << 8)
+        #expect(sample5 == 35)
+        let encoder = try OpusEncoder(bitRate: 32_000)
+        #expect(StreamPipeline.encode([Int16](repeating: 0, count: 2000), codec: .pcm16, encoder: encoder) == nil)
+        #expect(StreamPipeline.encode(frame, codec: .opus, encoder: encoder) != nil)
+        pipeline.stop()
+    }
 }

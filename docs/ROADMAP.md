@@ -27,8 +27,10 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [ ] Local monitoring into wired headphones
 
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)
-- [ ] Windows tray receiver (Rust) speaking the same protocol + a keep-alive handshake, writing into VB-Cable
-- [ ] Mac receiver (CoreAudio virtual device via an existing driver such as BlackHole)
+- [x] Windows receiver (Rust CLI, `receiver/`): v2 hello negotiates PCM16, keep-alive echoes, Bonjour discovery,
+      jitter buffer, plays into VB-Cable; verified end to end on John's PC (phone tone → CABLE Output at -15 dBFS)
+- [x] Mac receiver: same binary with `--device BlackHole` (BlackHole provides the virtual device)
+- [ ] Tray UI / installer for the receiver (today: `run-receiver.cmd` logon task + Windows Firewall rule)
 - [ ] Encrypted transport + proper keep-alive once both ends are ours
 - [ ] Local backup recording while streaming
 - [ ] Apple Watch companion (mute / PTT / meter)

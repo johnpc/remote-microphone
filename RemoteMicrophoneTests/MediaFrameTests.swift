@@ -11,6 +11,8 @@ struct MediaFrameTests {
         #expect(Array(second[4 ..< 6]) == [0x00, 0x01])
         #expect(Array(second[6 ..< 10]) == [0, 0, 0, 20])
         #expect(first.count == MediaFrameBuilder.headerLength + 3)
+        let pcm = builder.next(payload: Data([9]), codec: .pcm16)
+        #expect(pcm[10] == 0x01)
     }
 
     @Test func sequenceWrapsAndResets() {

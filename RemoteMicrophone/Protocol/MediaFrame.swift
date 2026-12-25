@@ -8,8 +8,10 @@ import Foundation
 struct MediaFrameBuilder {
     static let headerLength = 11
     static let defaultFrameDurationMs: UInt32 = 20
-    /// Largest Opus packet the PC client accepts.
+    /// Largest Opus packet the stock PC client accepts.
     static let maxPayloadLength = 1275
+    /// 20 ms of PCM16 (Remote Mic receivers only; fits one Ethernet-sized datagram with room).
+    static let maxPCMPayloadLength = 1920
 
     let frameDurationMs: UInt32
     private(set) var sequence: UInt16 = 0
@@ -19,14 +21,16 @@ struct MediaFrameBuilder {
         self.frameDurationMs = frameDurationMs
     }
 
-    /// Wraps one Opus packet and advances the sequence/timestamp counters.
-    mutating func next(payload: Data) -> Data {
+    /// Wraps one media packet and advances the sequence/timestamp counters.
+    /// The flag byte carries the codec (0 Opus, 1 PCM16) for Remote Mic receivers;
+    /// the stock client ignores it.
+    mutating func next(payload: Data, codec: MediaCodec = .opus) -> Data {
         var datagram = Data(capacity: Self.headerLength + payload.count)
         datagram.append(contentsOf: [0x04, 0x00])
         datagram.append(contentsOf: UInt16(7 + payload.count).bigEndianBytes)
         datagram.append(contentsOf: sequence.bigEndianBytes)
         datagram.append(contentsOf: timestamp.bigEndianBytes)
-        datagram.append(0x00)
+        datagram.append(codec.rawValue)
         datagram.append(payload)
         sequence &+= 1
         timestamp &+= frameDurationMs

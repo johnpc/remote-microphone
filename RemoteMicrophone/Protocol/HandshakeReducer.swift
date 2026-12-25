@@ -8,18 +8,36 @@ import Foundation
 /// `65` payload `04 06 01 00 00 00`, `66` payload `02 02 00 00 ea 60` (UDP
 /// 60000), `67` empty, then `69` every 500 ms (no reply expected; the client
 /// drops the link after ~5 s without audio, not without replies).
+/// Payload format of the media datagrams, announced by the flag byte.
+enum MediaCodec: UInt8, Equatable {
+    case opus = 0
+    /// Raw 16-bit little-endian PCM, 48 kHz mono. Only Remote Mic receivers ask for it.
+    case pcm16 = 1
+}
+
+/// Who is on the other end: the stock WO Mic client, or a Remote Mic receiver
+/// (v2 hello) that negotiates a codec and expects keep-alive replies.
+struct HandshakeSession: Equatable {
+    var codec: MediaCodec = .opus
+    var isRemoteMic = false
+}
+
 enum HandshakePhase: Equatable {
     case awaitingConnect
-    case connected
-    case configured(mediaPort: UInt16)
-    case streaming(mediaPort: UInt16)
+    case connected(HandshakeSession)
+    case configured(mediaPort: UInt16, session: HandshakeSession)
+    case streaming(mediaPort: UInt16, session: HandshakeSession)
     case closed
+
+    static let connected = HandshakePhase.connected(HandshakeSession())
+    static func configured(mediaPort: UInt16) -> HandshakePhase { .configured(mediaPort: mediaPort, session: HandshakeSession()) }
+    static func streaming(mediaPort: UInt16) -> HandshakePhase { .streaming(mediaPort: mediaPort, session: HandshakeSession()) }
 }
 
 /// Side effects the connection layer performs after a reduction.
 enum HandshakeEffect: Equatable {
     case reply(ControlMessage)
-    case startStreaming(mediaPort: UInt16)
+    case startStreaming(mediaPort: UInt16, codec: MediaCodec)
     case stopStreaming
     case close
 }
@@ -39,13 +57,19 @@ struct HandshakeReducer {
         switch (message.knownTag, phase) {
         case (.connect, .awaitingConnect):
             return (.connected, [.reply(ControlMessage(.connect, payload: [Self.ok, Self.wifiFraming]))])
-        case (.configure, .connected):
+        case (.connectV2, .awaitingConnect):
+            let codec = Self.codec(in: message.payload)
+            let session = HandshakeSession(codec: codec, isRemoteMic: true)
+            return (.connected(session), [.reply(ControlMessage(.connectV2, payload: [Self.ok, Self.wifiFraming, codec.rawValue]))])
+        case (.configure, .connected(let session)):
             let port = Self.mediaPort(in: message.payload) ?? defaultMediaPort
-            return (.configured(mediaPort: port), [.reply(ControlMessage(.configure, payload: [Self.ok]))])
-        case (.start, .configured(let port)):
-            return (.streaming(mediaPort: port), [.reply(ControlMessage(.start, payload: [Self.ok])), .startStreaming(mediaPort: port)])
-        case (.keepAlive, .streaming):
-            return (phase, [])
+            return (.configured(mediaPort: port, session: session), [.reply(ControlMessage(.configure, payload: [Self.ok]))])
+        case (.start, .configured(let port, let session)):
+            return (.streaming(mediaPort: port, session: session),
+                    [.reply(ControlMessage(.start, payload: [Self.ok])), .startStreaming(mediaPort: port, codec: session.codec)])
+        case (.keepAlive, .streaming(_, let session)) where session.isRemoteMic:
+            // Remote Mic receivers get an echo so they can tell a dead phone from a quiet one.
+            return (phase, [.reply(ControlMessage(.keepAlive))])
         case (.keepAlive, _):
             return (phase, [])
         case (_, .closed):
@@ -62,6 +86,12 @@ struct HandshakeReducer {
     func disconnected(_ phase: HandshakePhase) -> (HandshakePhase, [HandshakeEffect]) {
         if case .streaming = phase { return (.closed, [.stopStreaming]) }
         return (.closed, [])
+    }
+
+    /// v2 hello payload: `[version, codec]`; unknown codecs fall back to Opus.
+    static func codec(in payload: Data) -> MediaCodec {
+        guard payload.count >= 2, let codec = MediaCodec(rawValue: payload[payload.startIndex + 1]) else { return .opus }
+        return codec
     }
 
     /// Reads the UDP port from a configure payload.

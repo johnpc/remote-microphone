@@ -130,8 +130,8 @@ final class MicStore: ObservableObject {
     private func handle(_ event: ControlServerEvent) {
         phase = MicPhaseLogic.next(phase, event: event, controlPort: settings.controlPort)
         switch event {
-        case .streamingStarted(let host, let mediaPort):
-            do { try pipeline?.attach(host: host, mediaPort: mediaPort) } catch {
+        case .streamingStarted(let host, let mediaPort, let codec):
+            do { try pipeline?.attach(host: host, mediaPort: mediaPort, codec: codec) } catch {
                 phase = .error("Bad media port \(mediaPort)")
             }
             session.connected(host: host)

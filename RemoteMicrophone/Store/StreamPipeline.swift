@@ -25,6 +25,7 @@ final class StreamPipeline {
     private var framesSinceReport = 0
     private let lock = NSLock()
     private var sender: MediaSender?
+    private var codec: MediaCodec = .opus
     private var processor: AudioProcessor
 
     init(settings: MicSettings, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) },
@@ -72,10 +73,11 @@ final class StreamPipeline {
 
     var isCapturing: Bool { capture != nil }
 
-    /// Starts sending datagrams to a PC client.
-    func attach(host: String, mediaPort: UInt16) throws {
+    /// Starts sending datagrams to a PC client, encoded as the client negotiated.
+    func attach(host: String, mediaPort: UInt16, codec: MediaCodec = .opus) throws {
         guard mediaPort > 0, let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
         lock.lock(); defer { lock.unlock() }
+        self.codec = codec
         sender?.cancel()
         sender = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
         framer.reset()
@@ -98,9 +100,8 @@ final class StreamPipeline {
             report.gateOpen = frameReport.gateOpen
             if frameReport.clipped { stats.clips += 1 }
             framesSinceReport += 1
-            guard let sender, let packet = try? encoder.encode(frame), !packet.isEmpty,
-                  packet.count <= MediaFrameBuilder.maxPayloadLength else { continue }
-            sender.send(framer.next(payload: packet))
+            guard let sender, let packet = Self.encode(frame, codec: codec, encoder: encoder) else { continue }
+            sender.send(framer.next(payload: packet, codec: codec))
             stats.packetsSent += 1
             stats.bytesSent += packet.count
         }
@@ -108,6 +109,19 @@ final class StreamPipeline {
             progress(report, stats)
             report = FrameReport(level: 0, clipped: false, gateOpen: report.gateOpen)
             framesSinceReport = 0
+        }
+    }
+
+    /// One frame → payload bytes for the negotiated codec, or nil if it cannot be sent.
+    static func encode(_ frame: [Int16], codec: MediaCodec, encoder: OpusEncoder) -> Data? {
+        switch codec {
+        case .opus:
+            guard let packet = try? encoder.encode(frame), !packet.isEmpty,
+                  packet.count <= MediaFrameBuilder.maxPayloadLength else { return nil }
+            return packet
+        case .pcm16:
+            guard frame.count * 2 <= MediaFrameBuilder.maxPCMPayloadLength else { return nil }
+            return frame.withUnsafeBufferPointer { Data(buffer: $0) }  // little-endian on every Apple device
         }
     }
 

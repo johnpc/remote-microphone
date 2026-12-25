@@ -10,7 +10,7 @@ struct StoreLogicTests {
         #expect(phase == .listening(port: 1488))
         phase = MicPhaseLogic.next(phase, event: .clientConnected("10.0.0.5"), controlPort: 1488)
         #expect(phase == .clientConnected(host: "10.0.0.5"))
-        phase = MicPhaseLogic.next(phase, event: .streamingStarted(host: "10.0.0.5", mediaPort: 49152), controlPort: 1488)
+        phase = MicPhaseLogic.next(phase, event: .streamingStarted(host: "10.0.0.5", mediaPort: 49152, codec: .opus), controlPort: 1488)
         #expect(phase == .streaming(host: "10.0.0.5", mediaPort: 49152))
         #expect(phase.isStreaming)
         phase = MicPhaseLogic.next(phase, event: .streamingStopped, controlPort: 1488)
@@ -48,7 +48,7 @@ struct StoreLogicTests {
         // Server events while paused keep the pause but track the host.
         #expect(MicPhaseLogic.next(paused, event: .clientDisconnected, controlPort: 8125) == .paused(host: nil, reason: MicPhaseLogic.callPause))
         #expect(MicPhaseLogic.next(.paused(host: nil, reason: "x"), event: .clientConnected("pc2"), controlPort: 8125) == .paused(host: "pc2", reason: MicPhaseLogic.callPause))
-        #expect(MicPhaseLogic.next(.paused(host: nil, reason: "x"), event: .streamingStarted(host: "pc2", mediaPort: 1), controlPort: 8125) == .paused(host: "pc2", reason: MicPhaseLogic.callPause))
+        #expect(MicPhaseLogic.next(.paused(host: nil, reason: "x"), event: .streamingStarted(host: "pc2", mediaPort: 1, codec: .opus), controlPort: 8125) == .paused(host: "pc2", reason: MicPhaseLogic.callPause))
         #expect(MicPhaseLogic.next(paused, event: .streamingStopped, controlPort: 8125) == paused)
         #expect(MicPhase.listening(port: 1).host == nil && streaming.host == "pc")
     }

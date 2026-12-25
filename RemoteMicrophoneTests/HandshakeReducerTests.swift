@@ -19,7 +19,25 @@ struct HandshakeReducerTests {
 
         (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
         #expect(phase == .streaming(mediaPort: 50000))
-        #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000)])
+        #expect(effects == [.reply(ControlMessage(.start, payload: [0x00])), .startStreaming(mediaPort: 50000, codec: .opus)])
+    }
+
+    @Test func remoteMicReceiverNegotiatesPCMAndGetsKeepAliveEchoes() {
+        var phase = HandshakePhase.awaitingConnect
+        var effects: [HandshakeEffect]
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.connectV2, payload: [1, MediaCodec.pcm16.rawValue]))
+        let session = HandshakeSession(codec: .pcm16, isRemoteMic: true)
+        #expect(phase == .connected(session))
+        #expect(effects == [.reply(ControlMessage(.connectV2, payload: [0x00, 0x04, 0x01]))])
+        (phase, _) = reducer.reduce(phase, ControlMessage(.configure, payload: [2, 2, 0, 0, 0xEA, 0x60]))
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
+        #expect(phase == .streaming(mediaPort: 60000, session: session))
+        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .pcm16)))
+        (phase, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
+        #expect(effects == [.reply(ControlMessage(.keepAlive))])
+        #expect(HandshakeReducer.codec(in: Data([1, 9])) == .opus)
+        #expect(HandshakeReducer.codec(in: Data()) == .opus)
+        #expect(HandshakeReducer.codec(in: Data([1, 0])) == .opus)
     }
 
     @Test func realWindowsClientHandshake() {
@@ -32,7 +50,7 @@ struct HandshakeReducerTests {
         #expect(phase == .configured(mediaPort: 60000))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.start))
         #expect(phase == .streaming(mediaPort: 60000))
-        #expect(effects.contains(.startStreaming(mediaPort: 60000)))
+        #expect(effects.contains(.startStreaming(mediaPort: 60000, codec: .opus)))
         (phase, effects) = reducer.reduce(phase, ControlMessage(.keepAlive))
         #expect(phase == .streaming(mediaPort: 60000) && effects.isEmpty)
     }
