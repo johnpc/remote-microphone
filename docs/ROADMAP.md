@@ -25,7 +25,7 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Local notification when the stream dies in the background (dead-man's switch)
 - [x] Shortcuts/App Intents (Start, Stop, Toggle Mute) with Siri phrases
 - [x] Live Activity (lock screen + Dynamic Island: status, timer, level, mute button) and an iOS 18 Control Center start button
-- [ ] Home-screen widget
+- [x] Home-screen Start widget (small)
 - [x] Local monitoring into headphones (blocked on speaker routes to avoid feedback)
 
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)
@@ -33,7 +33,7 @@ Every slice ships through CI to TestFlight; main is always releasable.
       jitter buffer, plays into VB-Cable; verified end to end on John's PC (phone tone → CABLE Output at -15 dBFS)
 - [x] Mac receiver: same binary with `--device BlackHole` (BlackHole provides the virtual device)
 - [ ] Tray UI / installer for the receiver (today: `run-receiver.cmd` logon task + Windows Firewall rule)
-- [ ] Encrypted transport + proper keep-alive once both ends are ours
+- [x] Encrypted transport (X25519 + HKDF + ChaCha20-Poly1305 per datagram) and keep-alive echoes; receiver reports loss/underruns back and the phone shows "N lost"
 - [x] Local backup recording while streaming (WAV in Files → Remote Mic → Recordings)
 - [ ] Apple Watch companion (mute / PTT / meter)
 - [ ] USB transport (needs a usbmuxd-style tunnel on the PC side)

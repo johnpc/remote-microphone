@@ -1,6 +1,7 @@
 //! End to end over loopback: a fake phone (the same bytes the iOS app sends)
 //! and the real session code feeding a collecting sink.
 
+use remotemic_receiver::crypto::{KeyPair, ENCRYPTED_FLAG};
 use remotemic_receiver::protocol::{self, Codec};
 use remotemic_receiver::session::{self, SessionConfig, Sink};
 use std::io::{Read, Write};
@@ -37,11 +38,13 @@ fn spawn_phone(listener: TcpListener, frames: u16) -> thread::JoinHandle<u32> {
     thread::spawn(move || {
         let (mut s, peer) = listener.accept().unwrap();
         let (tag, p) = read_msg(&mut s);
-        assert_eq!(
-            (tag, p.as_slice()),
-            (protocol::TAG_CONNECT_V2, &[1u8, 1][..])
-        );
-        s.write_all(&answer(protocol::TAG_CONNECT_V2, &[0, 4, 1]))
+        assert_eq!(tag, protocol::TAG_CONNECT_V2);
+        assert_eq!(&p[..3], &[2u8, 1, protocol::FLAG_ENCRYPT]);
+        let phone_keys = KeyPair::new();
+        let cipher = phone_keys.agree(&p[3..35]).unwrap();
+        let mut reply = vec![0, 4, 1, protocol::FLAG_ENCRYPT];
+        reply.extend_from_slice(&phone_keys.public);
+        s.write_all(&answer(protocol::TAG_CONNECT_V2, &reply))
             .unwrap();
         let (tag, p) = read_msg(&mut s);
         assert_eq!(tag, protocol::TAG_CONFIGURE);
@@ -55,35 +58,47 @@ fn spawn_phone(listener: TcpListener, frames: u16) -> thread::JoinHandle<u32> {
             let pcm: Vec<u8> = (0..960i16)
                 .flat_map(|i| (i.wrapping_mul(seq as i16 + 1)).to_le_bytes())
                 .collect();
-            udp.send_to(
-                &protocol::build_media(seq, seq as u32 * 20, Codec::Pcm16, &pcm),
-                (peer.ip(), media_port),
-            )
-            .unwrap();
+            let sealed = cipher.seal(seq, seq as u32 * 20, &pcm);
+            let mut d = protocol::build_media(seq, seq as u32 * 20, Codec::Pcm16, &sealed);
+            d[10] |= ENCRYPTED_FLAG;
+            udp.send_to(&d, (peer.ip(), media_port)).unwrap();
             thread::sleep(Duration::from_millis(5));
         }
-        // Echo keep-alives for a moment, then hang up.
-        s.set_read_timeout(Some(Duration::from_millis(1500)))
+        // Echo keep-alives and wait for a stats report, then hang up.
+        s.set_read_timeout(Some(Duration::from_millis(2500)))
             .unwrap();
         let mut echoes = 0;
+        let mut stats_seen = 0u32;
         while let Ok(h) = {
             let mut h = [0u8; 5];
             s.read_exact(&mut h).map(|_| h)
         } {
+            let n = u32::from_be_bytes([h[1], h[2], h[3], h[4]]) as usize;
+            let mut body = vec![0u8; n];
+            if n > 0 {
+                s.read_exact(&mut body).unwrap();
+            }
             if h[0] == protocol::TAG_KEEPALIVE {
                 s.write_all(&answer(protocol::TAG_KEEPALIVE, &[])).unwrap();
                 echoes += 1;
             }
-            if echoes >= 2 {
+            if h[0] == protocol::TAG_RECEIVER_STATS {
+                stats_seen = u32::from_be_bytes([body[0], body[1], body[2], body[3]]);
+            }
+            if echoes >= 2 && stats_seen > 0 {
                 break;
             }
         }
+        assert!(
+            stats_seen >= 25,
+            "stats report should cover the frames, got {stats_seen}"
+        );
         echoes
     })
 }
 
 #[test]
-fn receives_pcm_from_a_fake_phone_and_sees_keepalive_echoes() {
+fn receives_encrypted_pcm_from_a_fake_phone_with_keepalives_and_stats() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let phone_addr = listener.local_addr().unwrap();
     let media_port = UdpSocket::bind("127.0.0.1:0")
@@ -102,6 +117,7 @@ fn receives_pcm_from_a_fake_phone_and_sees_keepalive_echoes() {
         legacy_hello: false,
         keepalive_interval: Duration::from_millis(100),
         media_timeout: Duration::from_secs(3),
+        encrypt: true,
     };
     let result = session::run(&cfg, &mut sink, &stop, &|_| {});
     let echoes = phone.join().unwrap();
@@ -113,7 +129,16 @@ fn receives_pcm_from_a_fake_phone_and_sees_keepalive_echoes() {
     let got = collected.lock().unwrap();
     assert_eq!(got.len(), 25);
     assert_eq!(got[0].0, 0);
-    assert_eq!(got[3].1[2], 2 * 4);
+    let frame3 = got.iter().find(|(seq, _)| *seq == 3).expect("frame 3");
+    assert_eq!(
+        &frame3.1[..4],
+        &[0, 4, 8, 12],
+        "frame 3 = ramp × 4; first frames: {:?}",
+        got.iter()
+            .take(4)
+            .map(|(s, v)| (*s, v[..3].to_vec()))
+            .collect::<Vec<_>>()
+    );
     assert!(echoes >= 1);
     stop.store(true, Ordering::Relaxed);
 }

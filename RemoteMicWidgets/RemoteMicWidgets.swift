@@ -7,6 +7,7 @@ import WidgetKit
 struct RemoteMicWidgetBundle: WidgetBundle {
     var body: some Widget {
         StreamLiveActivity()
+        StartWidget()
         if #available(iOS 18.0, *) {
             RemoteMicControl()
         }
@@ -98,5 +99,42 @@ struct RemoteMicControl: ControlWidget {
         }
         .displayName("Remote Mic")
         .description("Start streaming your microphone to your PC.")
+    }
+}
+
+/// Home-screen widget: one tap opens the app and starts listening.
+struct StartWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.johncorser.remotemic.startwidget", provider: StaticProvider()) { _ in
+            StartWidgetView()
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("Remote Mic")
+        .description("Start streaming your microphone to your PC.")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+struct StaticEntry: TimelineEntry { let date: Date }
+
+struct StaticProvider: TimelineProvider {
+    func placeholder(in context: Context) -> StaticEntry { StaticEntry(date: .now) }
+    func getSnapshot(in context: Context, completion: @escaping (StaticEntry) -> Void) { completion(StaticEntry(date: .now)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<StaticEntry>) -> Void) {
+        completion(Timeline(entries: [StaticEntry(date: .now)], policy: .never))
+    }
+}
+
+struct StartWidgetView: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "mic.fill").font(.system(size: 34)).foregroundStyle(.blue)
+            Text("Remote Mic").font(.headline)
+            Button(intent: StartRemoteMicIntent()) {
+                Text("Start").font(.subheadline.bold()).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(8)
     }
 }

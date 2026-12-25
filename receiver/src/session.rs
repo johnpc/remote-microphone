@@ -1,5 +1,6 @@
 //! One connection to a phone: handshake over TCP, media over UDP, keep-alives.
 
+use crate::crypto::{FrameCipher, KeyPair};
 use crate::jitter::JitterBuffer;
 use crate::protocol::{self, Codec, ReplyDecoder};
 use anyhow::{anyhow, bail, Context, Result};
@@ -19,17 +20,33 @@ pub struct SessionConfig {
     pub keepalive_interval: Duration,
     /// Give up when no datagram arrives for this long.
     pub media_timeout: Duration,
+    /// Offer X25519 + ChaCha20-Poly1305 media encryption (Remote Mic phones only).
+    pub encrypt: bool,
 }
 
 /// Where decoded PCM goes (the jitter buffer in production, a Vec in tests).
 pub trait Sink: Send {
     fn push(&mut self, seq: u16, samples: &[i16]);
+    /// Loss/underrun counters to report back to the phone.
+    fn counters(&self) -> (u64, u64) {
+        (0, 0)
+    }
 }
 
 impl Sink for Arc<Mutex<JitterBuffer>> {
     fn push(&mut self, seq: u16, samples: &[i16]) {
         self.lock().unwrap().push(seq, samples);
     }
+    fn counters(&self) -> (u64, u64) {
+        let jb = self.lock().unwrap();
+        (jb.lost, jb.underruns)
+    }
+}
+
+/// Outcome of the handshake.
+pub struct Negotiated {
+    pub codec: Codec,
+    pub cipher: Option<FrameCipher>,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -41,11 +58,16 @@ pub struct SessionStats {
 }
 
 /// Performs the three-step handshake on an open control stream.
-pub fn handshake(stream: &mut TcpStream, cfg: &SessionConfig) -> Result<Codec> {
+pub fn handshake(stream: &mut TcpStream, cfg: &SessionConfig) -> Result<Negotiated> {
+    let keys = if cfg.encrypt && !cfg.legacy_hello {
+        Some(KeyPair::new())
+    } else {
+        None
+    };
     let hello = if cfg.legacy_hello {
         protocol::hello_legacy()
     } else {
-        protocol::hello_v2(cfg.codec)
+        protocol::hello_v2(cfg.codec, keys.as_ref().map(|k| &k.public))
     };
     stream.write_all(&hello)?;
     let first = read_reply(stream)?;
@@ -61,14 +83,19 @@ pub fn handshake(stream: &mut TcpStream, cfg: &SessionConfig) -> Result<Codec> {
             first.payload
         );
     }
-    let codec = if cfg.legacy_hello {
-        Codec::Opus
+    let (codec, cipher) = if cfg.legacy_hello {
+        (Codec::Opus, None)
     } else {
-        first
-            .payload
-            .get(2)
-            .and_then(|b| Codec::from_byte(*b))
-            .ok_or_else(|| anyhow!("hello reply lacks codec"))?
+        let (codec, phone_key) = protocol::parse_hello_reply(&first.payload)
+            .ok_or_else(|| anyhow!("bad hello reply"))?;
+        let cipher = match (keys.as_ref(), phone_key) {
+            (Some(k), Some(pk)) => Some(
+                k.agree(&pk)
+                    .ok_or_else(|| anyhow!("key agreement failed"))?,
+            ),
+            _ => None,
+        };
+        (codec, cipher)
     };
     stream.write_all(&protocol::configure(cfg.media_port))?;
     let configured = read_reply(stream)?;
@@ -80,7 +107,7 @@ pub fn handshake(stream: &mut TcpStream, cfg: &SessionConfig) -> Result<Codec> {
     if started.tag != protocol::TAG_START || started.payload.first() != Some(&0) {
         bail!("phone refused start");
     }
-    Ok(codec)
+    Ok(Negotiated { codec, cipher })
 }
 
 fn read_reply(stream: &mut TcpStream) -> Result<protocol::Reply> {
@@ -115,8 +142,15 @@ pub fn run(
     let mut tcp = TcpStream::connect_timeout(&cfg.phone, Duration::from_secs(5))
         .with_context(|| format!("connect {}", cfg.phone))?;
     tcp.set_read_timeout(Some(Duration::from_secs(5)))?;
-    let codec = handshake(&mut tcp, cfg)?;
-    log(&format!("connected to {} ({:?})", cfg.phone, codec));
+    let negotiated = handshake(&mut tcp, cfg)?;
+    let codec = negotiated.codec;
+    let cipher = negotiated.cipher;
+    log(&format!(
+        "connected to {} ({:?}{})",
+        cfg.phone,
+        codec,
+        if cipher.is_some() { ", encrypted" } else { "" }
+    ));
     tcp.set_nonblocking(true)?;
     let mut stats = SessionStats::default();
     let mut decoder = ReplyDecoder::default();
@@ -135,7 +169,17 @@ pub fn run(
                     stats.datagrams += 1;
                     stats.bytes += frame.payload.len() as u64;
                     last_media = Instant::now();
-                    sink.push(frame.seq, &protocol::pcm16_samples(frame.payload));
+                    if frame.encrypted {
+                        match cipher
+                            .as_ref()
+                            .and_then(|c| c.open(frame.seq, frame.timestamp_ms, frame.payload))
+                        {
+                            Some(plain) => sink.push(frame.seq, &protocol::pcm16_samples(&plain)),
+                            None => stats.bad += 1,
+                        }
+                    } else {
+                        sink.push(frame.seq, &protocol::pcm16_samples(frame.payload));
+                    }
                 }
                 Some(_) => {
                     // Opus payload: not decodable here yet; count it so the link stays up.
@@ -169,13 +213,21 @@ pub fn run(
             Err(e) => return Err(e.into()),
         }
         if last_report.elapsed() >= Duration::from_secs(2) {
+            let (lost, underruns) = sink.counters();
             log(&format!(
-                "{} datagrams, {} KB, {} bad, {} keep-alive echoes",
+                "{} datagrams, {} KB, {} bad, {} lost, {} underruns, {} keep-alive echoes",
                 stats.datagrams,
                 stats.bytes / 1024,
                 stats.bad,
+                lost,
+                underruns,
                 stats.keepalive_echoes
             ));
+            if !cfg.legacy_hello {
+                let report =
+                    protocol::receiver_stats(stats.datagrams as u32, lost as u32, underruns as u32);
+                let _ = tcp.write_all(&report);
+            }
             last_report = Instant::now();
         }
         if last_media.elapsed() > cfg.media_timeout {

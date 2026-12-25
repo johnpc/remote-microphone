@@ -40,6 +40,9 @@ struct Args {
     /// Receive and count audio without opening an output device (diagnostics).
     #[arg(long)]
     no_audio: bool,
+    /// Send audio in the clear (default: X25519 + ChaCha20-Poly1305 with Remote Mic phones).
+    #[arg(long)]
+    plaintext: bool,
 }
 
 fn main() -> Result<()> {
@@ -81,6 +84,7 @@ fn main() -> Result<()> {
             legacy_hello: args.legacy,
             keepalive_interval: Duration::from_millis(500),
             media_timeout: Duration::from_secs(5),
+            encrypt: !args.plaintext,
         };
         let mut sink = jitter.clone();
         match session::run(&cfg, &mut sink, &stop, &|m| println!("{m}")) {

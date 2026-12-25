@@ -5,6 +5,7 @@
 //! * `session`  — TCP handshake + UDP receive loop feeding a `Sink`.
 //! * `output`   — cpal playback into the chosen output device (e.g. VB-Cable's "CABLE Input").
 //! * `discovery`— Bonjour browse for `_remotemic._tcp`.
+pub mod crypto;
 pub mod discovery;
 pub mod jitter;
 pub mod output;

@@ -7,7 +7,8 @@ enum ControlServerEvent: Equatable {
     case listening(port: UInt16)
     case failed(String)
     case clientConnected(String)
-    case streamingStarted(host: String, mediaPort: UInt16, codec: MediaCodec)
+    case streamingStarted(host: String, mediaPort: UInt16, codec: MediaCodec, cipher: FrameCipher?)
+    case receiverStats(ReceiverStats)
     case streamingStopped
     case clientDisconnected
 }

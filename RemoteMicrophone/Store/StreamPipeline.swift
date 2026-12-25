@@ -27,6 +27,7 @@ final class StreamPipeline {
     private let lock = NSLock()
     private var sender: MediaSender?
     private var codec: MediaCodec = .opus
+    private var cipher: FrameCipher?
     private var processor: AudioProcessor
     private var monitor: MonitorPlayer?
     private var recorder: BackupRecorder?
@@ -107,10 +108,11 @@ final class StreamPipeline {
     var isCapturing: Bool { capture != nil }
 
     /// Starts sending datagrams to a PC client, encoded as the client negotiated.
-    func attach(host: String, mediaPort: UInt16, codec: MediaCodec = .opus) throws {
+    func attach(host: String, mediaPort: UInt16, codec: MediaCodec = .opus, cipher: FrameCipher? = nil) throws {
         guard mediaPort > 0, let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
         lock.lock(); defer { lock.unlock() }
         self.codec = codec
+        self.cipher = cipher
         sender?.cancel()
         sender = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
         framer.reset()
@@ -137,7 +139,12 @@ final class StreamPipeline {
             framesSinceReport += 1
             monitor?.play(frame)
             guard let sender, let packet = Self.encode(frame, codec: codec, encoder: encoder) else { continue }
-            sender.send(framer.next(payload: packet, codec: codec))
+            if let cipher {
+                guard let sealed = cipher.seal(packet, sequence: framer.sequence, timestamp: framer.timestamp) else { continue }
+                sender.send(framer.next(payload: sealed, codec: codec, encrypted: true))
+            } else {
+                sender.send(framer.next(payload: packet, codec: codec))
+            }
             recorder?.write(frame)
             stats.packetsSent += 1
             stats.bytesSent += packet.count

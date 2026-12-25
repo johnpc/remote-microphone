@@ -136,14 +136,17 @@ struct StatsRow: View {
     let stats: StreamStats
     let frameMs: Int
     let visible: Bool
+    var receiver: ReceiverStats?
+    var encrypted = false
 
     var body: some View {
         HStack {
+            if encrypted { Image(systemName: "lock.fill").accessibilityLabel("Encrypted") }
             Text(Self.duration(stats.seconds(frameMs: frameMs)))
             Spacer()
             Text(String(format: "%.0f kbps", stats.kilobitsPerSecond(frameMs: frameMs)))
             Spacer()
-            Text("\(stats.packetsSent) pkts")
+            Text(receiver.map { "\($0.lost) lost" } ?? "\(stats.packetsSent) pkts")
             Spacer()
             Text("\(stats.clips) clips")
         }

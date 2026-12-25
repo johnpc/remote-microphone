@@ -20,7 +20,7 @@ struct ControlServerTests {
         #expect(configured == ControlMessage(.configure, payload: [0x00]))
         let started = try await client.exchange(ControlMessage(.start))
         #expect(started == ControlMessage(.start, payload: [0x00]))
-        try await events.wait(for: .streamingStarted(host: "127.0.0.1", mediaPort: 49152, codec: .opus))
+        try await events.wait(for: .streamingStarted(host: "127.0.0.1", mediaPort: 49152, codec: .opus, cipher: nil))
 
         client.cancel()
         try await events.wait(for: .clientDisconnected)

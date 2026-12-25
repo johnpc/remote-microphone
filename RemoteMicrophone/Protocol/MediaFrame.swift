@@ -24,13 +24,13 @@ struct MediaFrameBuilder {
     /// Wraps one media packet and advances the sequence/timestamp counters.
     /// The flag byte carries the codec (0 Opus, 1 PCM16) for Remote Mic receivers;
     /// the stock client ignores it.
-    mutating func next(payload: Data, codec: MediaCodec = .opus) -> Data {
+    mutating func next(payload: Data, codec: MediaCodec = .opus, encrypted: Bool = false) -> Data {
         var datagram = Data(capacity: Self.headerLength + payload.count)
         datagram.append(contentsOf: [0x04, 0x00])
         datagram.append(contentsOf: UInt16(7 + payload.count).bigEndianBytes)
         datagram.append(contentsOf: sequence.bigEndianBytes)
         datagram.append(contentsOf: timestamp.bigEndianBytes)
-        datagram.append(codec.rawValue)
+        datagram.append(codec.rawValue | (encrypted ? FrameCipher.encryptedFlag : 0))
         datagram.append(payload)
         sequence &+= 1
         timestamp &+= frameDurationMs

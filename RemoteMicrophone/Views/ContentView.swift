@@ -14,7 +14,8 @@ struct ContentView: View {
                 SessionLine(session: store.session)
                 LevelBar(report: store.meter, active: store.phase.isActive)
                 InputLine(input: store.liveInput, visible: store.phase.isActive)
-                StatsRow(stats: store.stats, frameMs: store.settings.frameMs, visible: store.phase.isStreaming)
+                StatsRow(stats: store.stats, frameMs: store.settings.frameMs, visible: store.phase.isStreaming,
+                         receiver: store.receiverStats, encrypted: store.isEncrypted)
                 Spacer()
                 ControlsView()
             }

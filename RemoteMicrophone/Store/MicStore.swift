@@ -11,6 +11,8 @@ final class MicStore: ObservableObject {
     @Published private(set) var phase: MicPhase = .idle
     @Published private(set) var meter = FrameReport(level: 0, clipped: false, gateOpen: true)
     @Published private(set) var stats = StreamStats()
+    @Published private(set) var receiverStats: ReceiverStats?
+    @Published private(set) var isEncrypted = false
     @Published private(set) var localAddress: String?
     @Published private(set) var inputs: [AudioInput] = []
     @Published private(set) var liveInput: AudioInput?
@@ -152,8 +154,12 @@ final class MicStore: ObservableObject {
     private func handle(_ event: ControlServerEvent) {
         phase = MicPhaseLogic.next(phase, event: event, controlPort: settings.controlPort)
         switch event {
-        case .streamingStarted(let host, let mediaPort, let codec):
-            do { try pipeline?.attach(host: host, mediaPort: mediaPort, codec: codec) } catch {
+        case .receiverStats(let stats):
+            receiverStats = stats
+        case .streamingStarted(let host, let mediaPort, let codec, let cipher):
+            receiverStats = nil
+            isEncrypted = cipher != nil
+            do { try pipeline?.attach(host: host, mediaPort: mediaPort, codec: codec, cipher: cipher) } catch {
                 phase = .error("Bad media port \(mediaPort)")
             }
             session.connected(host: host)
