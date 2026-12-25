@@ -36,6 +36,7 @@
 		6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15037552F81D322D39852A31 /* SampleSource.swift */; };
 		6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416D0F07A8E5A6A78206689C /* ControlSession.swift */; };
 		71AF826814EBC23AEBEB4692 /* EncryptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80938CBD720259DA128EC00 /* EncryptionTests.swift */; };
+		72ABE5E275F1AFF05AAA4641 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3E497A099DE6C2A6F749A4EA /* Assets.xcassets */; };
 		74EAF51E2D4DC3F88A6941BD /* MediaFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDAFF6E671D21CC1E914062 /* MediaFrame.swift */; };
 		77C66E81817C2517143584B5 /* StreamActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1F0481270EE2D1E28E937C9 /* StreamActivityAttributes.swift */; };
 		793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152BE044D9006DCFF4661888 /* OpusEncoder.swift */; };
@@ -131,6 +132,7 @@
 		26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducer.swift; sourceTree = "<group>"; };
 		29AE2B8E4337808CCA097465 /* SessionLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLog.swift; sourceTree = "<group>"; };
 		360496F77586CFBB8CCD05EB /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+		3E497A099DE6C2A6F749A4EA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3F88F43D138704AB3C160B04 /* MonitorPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorPlayer.swift; sourceTree = "<group>"; };
 		416D0F07A8E5A6A78206689C /* ControlSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlSession.swift; sourceTree = "<group>"; };
 		48C1DFAA14CB168480CFF7D9 /* StreamWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamWatchdog.swift; sourceTree = "<group>"; };
@@ -296,6 +298,7 @@
 		716CF60CE92AAD77CF456D72 /* RemoteMicWatch */ = {
 			isa = PBXGroup;
 			children = (
+				3E497A099DE6C2A6F749A4EA /* Assets.xcassets */,
 				61FCD7DA23A04CA48FF52857 /* RemoteMicWatchApp.swift */,
 				7C69E1D3917E8DBBEAD7ACFE /* WatchContentView.swift */,
 				8FEFC674C3B9B96BCA9961BA /* WatchModel.swift */,
@@ -361,6 +364,7 @@
 			buildConfigurationList = A14D3A28129923F84609164E /* Build configuration list for PBXNativeTarget "RemoteMicWatch" */;
 			buildPhases = (
 				54C98EEBD67A7AFC761B7AD7 /* Sources */,
+				E40986C1A43FF5F487DF2EAE /* Resources */,
 			);
 			buildRules = (
 			);
@@ -485,6 +489,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				2A47383B015C9CDEF607B546 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E40986C1A43FF5F487DF2EAE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72ABE5E275F1AFF05AAA4641 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

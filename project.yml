@@ -85,6 +85,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic.watchkitapp
         GENERATE_INFOPLIST_FILE: "YES"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: Remote Mic
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.johncorser.remotemic
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: "NO"
