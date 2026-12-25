@@ -15,12 +15,18 @@ final class MicStore: ObservableObject {
     @Published var isMuted = false {
         didSet { pushProcessing() }
     }
+    /// Push-to-talk button state; only matters when `settings.pushToTalk` is on.
+    @Published var isHolding = false {
+        didSet { pushProcessing() }
+    }
+    @Published private(set) var session = SessionLog()
 
     let settingsStore: SettingsStore
     private let makeSource: SampleSourceFactory
     private var server: ControlServer?
     private var pipeline: StreamPipeline?
     private var subscriptions = Set<AnyCancellable>()
+    private let watchdog = StreamWatchdog()
 
     init(settingsStore: SettingsStore, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) }) {
         self.settingsStore = settingsStore
@@ -54,6 +60,8 @@ final class MicStore: ObservableObject {
     }
 
     func stop() {
+        watchdog.stop()
+        session.disconnected()
         pipeline?.stop()
         pipeline = nil
         server?.stop()
@@ -73,8 +81,15 @@ final class MicStore: ObservableObject {
         liveInput = AudioInputs.resolve(preferred: settings.preferredInputUID, available: inputs, current: AudioInputs.current())
     }
 
+    /// Effective mute: push-to-talk (hold to speak) or the manual button.
+    var effectiveMute: Bool {
+        PushToTalkLogic.muted(pushToTalk: settings.pushToTalk, holding: isHolding, manualMute: isMuted)
+    }
+
     private func pushProcessing(_ settings: MicSettings? = nil) {
-        pipeline?.processing = ProcessingSettings(settings ?? self.settings, muted: isMuted)
+        let settings = settings ?? self.settings
+        let muted = PushToTalkLogic.muted(pushToTalk: settings.pushToTalk, holding: isHolding, manualMute: isMuted)
+        pipeline?.processing = ProcessingSettings(settings, muted: muted)
     }
 
     private func startPipeline() {
@@ -85,7 +100,7 @@ final class MicStore: ObservableObject {
                     self?.stats = stats
                 }
             }
-            pipeline.processing = ProcessingSettings(settings, muted: isMuted)
+            pipeline.processing = ProcessingSettings(settings, muted: effectiveMute)
             pipeline.onPathState = { [weak self] state in
                 Task { @MainActor in
                     guard let self else { return }
@@ -119,8 +134,12 @@ final class MicStore: ObservableObject {
             do { try pipeline?.attach(host: host, mediaPort: mediaPort) } catch {
                 phase = .error("Bad media port \(mediaPort)")
             }
+            session.connected(host: host)
+            watchdog.start(host: host)
         case .streamingStopped, .clientDisconnected:
             pipeline?.detach()
+            session.disconnected()
+            watchdog.stop()
         case .failed:
             stop()
             phase = MicPhaseLogic.next(.idle, event: event, controlPort: settings.controlPort)

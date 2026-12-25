@@ -66,6 +66,20 @@ struct AddressCard: View {
     }
 }
 
+/// "Last PC 10.0.0.5 · 12:04" / live "10.0.0.5 · 00:42" while connected.
+struct SessionLine: View {
+    let session: SessionLog
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(session.summary(now: context.date) ?? " ")
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("sessionLine")
+        }
+    }
+}
+
 struct LevelBar: View {
     let report: FrameReport
     let active: Bool

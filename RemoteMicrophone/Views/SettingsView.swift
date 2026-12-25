@@ -11,6 +11,7 @@ struct SettingsView: View {
                 audio
                 network
                 Section {
+                    Toggle("Push to talk (hold to speak)", isOn: $settingsStore.settings.pushToTalk)
                     Toggle("Keep screen awake while on", isOn: $settingsStore.settings.keepAwake)
                     Toggle("Start listening when app opens", isOn: $settingsStore.settings.startOnLaunch)
                 } footer: {

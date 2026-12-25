@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import UIKit
 
 /// Events the server reports to its owner (delivered on `queue`).
 enum ControlServerEvent: Equatable {
@@ -16,6 +17,8 @@ enum ControlServerEvent: Equatable {
 /// One client at a time: a second connection while one is active is refused,
 /// matching the stock phone app's behaviour.
 final class ControlServer {
+    static let serviceType = "_remotemic._tcp"
+    static let serviceName = UIDevice.current.name
     private let queue = DispatchQueue(label: "remotemic.control")
     private let reducer: HandshakeReducer
     private let onEvent: (ControlServerEvent) -> Void
@@ -35,6 +38,8 @@ final class ControlServer {
             let parameters = NWParameters.tcp
             parameters.allowLocalEndpointReuse = true
             let listener = try NWListener(using: parameters, on: nwPort)
+            // Bonjour: lets our own receivers find the phone without typing an IP.
+            listener.service = NWListener.Service(name: Self.serviceName, type: Self.serviceType)
             listener.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state, port: port) }
             listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
             listener.start(queue: queue)

@@ -19,11 +19,11 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Stats line: duration, kbps, packets/s, clips
 
 ## Slice 2 — connection UX
-- [ ] Push-to-talk (hold to unmute); "last connected PC" + session duration
-- [ ] Bonjour advertising (`_remotemic._tcp`) for our own receivers
-- [ ] QR code of address:port
+- [x] Push-to-talk (hold to unmute); "last connected PC" + session duration
+- [x] Bonjour advertising (`_remotemic._tcp`) for our own receivers
+- [x] QR code of address:port (tap the address card)
+- [x] Local notification when the stream dies in the background (dead-man's switch)
 - [ ] Live Activity + lock-screen status; Shortcuts/App Intents (Start, Stop, Mute) and a widget
-- [ ] Local notification when the stream dies in the background
 - [ ] Local monitoring into wired headphones
 
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)

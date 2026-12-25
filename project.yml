@@ -28,6 +28,8 @@ targets:
         # Keeps the mic (and our TCP listener) alive when the screen locks.
         # Not expressible as an INFOPLIST_KEY_ build setting, hence a real plist.
         UIBackgroundModes: [audio]
+        # Bonjour type we advertise (and that our own receivers browse for).
+        NSBonjourServices: [_remotemic._tcp]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic

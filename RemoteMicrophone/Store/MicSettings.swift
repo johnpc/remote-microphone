@@ -25,6 +25,7 @@ struct MicSettings: Codable, Equatable {
     /// 20 ms is the WO Mic default; 10 ms halves latency at a little more bandwidth.
     var frameMs: Int = 20
     var preferredInputUID: String?
+    var pushToTalk = false
     var keepAwake = true
     var startOnLaunch = false
 
