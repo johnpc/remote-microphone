@@ -27,6 +27,7 @@ struct StatusHeader: View {
         case .clientConnected: return "desktopcomputer"
         case .streaming: return "waveform"
         case .blocked: return "lock.shield"
+        case .paused: return "pause.circle"
         case .error: return "exclamationmark.triangle"
         }
     }
@@ -36,7 +37,7 @@ struct StatusHeader: View {
         case .idle: return .secondary
         case .listening, .clientConnected: return .blue
         case .streaming: return .green
-        case .blocked: return .orange
+        case .blocked, .paused: return .orange
         case .error: return .red
         }
     }
@@ -66,35 +67,71 @@ struct AddressCard: View {
 }
 
 struct LevelBar: View {
-    let level: Float
+    let report: FrameReport
     let active: Bool
+    @State private var clipHold = false
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.quaternary)
-                Capsule()
-                    .fill(active ? Color.green : Color.secondary)
-                    .frame(width: geometry.size.width * CGFloat(active ? level : 0))
-                    .animation(.linear(duration: 0.08), value: level)
+        HStack(spacing: 10) {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.quaternary)
+                    Capsule()
+                        .fill(barColor)
+                        .frame(width: geometry.size.width * CGFloat(active ? report.level : 0))
+                        .animation(.linear(duration: 0.08), value: report.level)
+                }
             }
+            .frame(height: 14)
+            Circle()
+                .fill(clipHold ? Color.red : Color.secondary.opacity(0.25))
+                .frame(width: 12, height: 12)
+                .accessibilityLabel(clipHold ? "Clipping" : "No clipping")
         }
-        .frame(height: 14)
         .accessibilityLabel("Input level")
+        .onChange(of: report.clipped) { _, clipped in
+            guard clipped else { return }
+            clipHold = true
+            Task { try? await Task.sleep(for: .seconds(1.2)); clipHold = false }
+        }
+    }
+
+    private var barColor: Color {
+        guard active else { return .secondary }
+        return report.gateOpen ? .green : .green.opacity(0.35)
+    }
+}
+
+struct InputLine: View {
+    let input: AudioInput?
+    let visible: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "mic")
+            Text(input.map { "\($0.name) · \($0.kindLabel)" } ?? "No microphone")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .opacity(visible ? 1 : 0)
+        .accessibilityIdentifier("inputLine")
     }
 }
 
 struct StatsRow: View {
     let stats: StreamStats
+    let frameMs: Int
     let visible: Bool
 
     var body: some View {
         HStack {
-            Text(Self.duration(stats.seconds))
+            Text(Self.duration(stats.seconds(frameMs: frameMs)))
             Spacer()
-            Text("\(stats.packetsSent) packets")
+            Text(String(format: "%.0f kbps", stats.kilobitsPerSecond(frameMs: frameMs)))
             Spacer()
-            Text(Self.kilobytes(stats.bytesSent))
+            Text("\(stats.packetsSent) pkts")
+            Spacer()
+            Text("\(stats.clips) clips")
         }
         .font(.caption.monospaced())
         .foregroundStyle(.secondary)

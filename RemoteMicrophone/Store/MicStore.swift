@@ -1,16 +1,19 @@
+import AVFoundation
 import Combine
 import Foundation
 import UIKit
 
-/// Owns the whole pipeline: control server → mic capture → Opus → UDP.
+/// Owns the whole pipeline: control server → mic capture → processing → Opus → UDP.
 @MainActor
 final class MicStore: ObservableObject {
     @Published private(set) var phase: MicPhase = .idle
-    @Published private(set) var level: Float = 0
+    @Published private(set) var meter = FrameReport(level: 0, clipped: false, gateOpen: true)
     @Published private(set) var stats = StreamStats()
     @Published private(set) var localAddress: String?
+    @Published private(set) var inputs: [AudioInput] = []
+    @Published private(set) var liveInput: AudioInput?
     @Published var isMuted = false {
-        didSet { pipeline?.muted = isMuted }
+        didSet { pushProcessing() }
     }
 
     let settingsStore: SettingsStore
@@ -23,11 +26,15 @@ final class MicStore: ObservableObject {
         self.settingsStore = settingsStore
         self.makeSource = makeSource
         refreshAddress()
+        refreshInputs()
         settingsStore.$settings
-            .map(\.gainDecibels)
-            .removeDuplicates()
-            .sink { [weak self] gain in self?.pipeline?.gainDecibels = gain }
+            .dropFirst()
+            .sink { [weak self] settings in
+                self?.pushProcessing(settings)
+                AudioInputs.select(uid: settings.preferredInputUID)
+            }
             .store(in: &subscriptions)
+        observeAudioSession()
     }
 
     var settings: MicSettings { settingsStore.settings }
@@ -54,30 +61,41 @@ final class MicStore: ObservableObject {
         AudioSessionConfig.deactivate()
         UIApplication.shared.isIdleTimerDisabled = false
         phase = .idle
-        level = 0
+        meter = FrameReport(level: 0, clipped: false, gateOpen: true)
     }
 
     func refreshAddress() {
         localAddress = NetworkAddress.wifiIPv4()
     }
 
+    func refreshInputs() {
+        inputs = AudioInputs.available()
+        liveInput = AudioInputs.resolve(preferred: settings.preferredInputUID, available: inputs, current: AudioInputs.current())
+    }
+
+    private func pushProcessing(_ settings: MicSettings? = nil) {
+        pipeline?.processing = ProcessingSettings(settings ?? self.settings, muted: isMuted)
+    }
+
     private func startPipeline() {
         do {
-            let pipeline = try StreamPipeline(settings: settings, makeSource: makeSource) { [weak self] level, stats in
+            let pipeline = try StreamPipeline(settings: settings, makeSource: makeSource) { [weak self] report, stats in
                 Task { @MainActor in
-                    self?.level = level
+                    self?.meter = report
                     self?.stats = stats
                 }
             }
-            pipeline.muted = isMuted
+            pipeline.processing = ProcessingSettings(settings, muted: isMuted)
             pipeline.onPathState = { [weak self] state in
                 Task { @MainActor in
                     guard let self else { return }
                     self.phase = MicPhaseLogic.next(self.phase, path: state)
                 }
             }
+            AudioInputs.select(uid: settings.preferredInputUID)
             try pipeline.start()
             self.pipeline = pipeline
+            refreshInputs()
         } catch {
             phase = .error("Could not start microphone: \(error.localizedDescription)")
         }
@@ -109,5 +127,44 @@ final class MicStore: ObservableObject {
         default:
             break
         }
+    }
+
+    // MARK: - Interruptions and route changes
+
+    private func observeAudioSession() {
+        let center = NotificationCenter.default
+        center.publisher(for: AVAudioSession.interruptionNotification)
+            .sink { [weak self] note in self?.interruption(note) }
+            .store(in: &subscriptions)
+        center.publisher(for: AVAudioSession.routeChangeNotification)
+            .sink { [weak self] note in self?.routeChanged(note) }
+            .store(in: &subscriptions)
+    }
+
+    private func interruption(_ note: Notification) {
+        guard let pipeline, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+        switch type {
+        case .began:
+            pipeline.pauseCapture()
+            phase = MicPhaseLogic.paused(phase)
+        case .ended:
+            try? pipeline.resumeCapture()
+            phase = MicPhaseLogic.resumed(phase, controlPort: settings.controlPort, attached: true)
+            refreshInputs()
+        @unknown default:
+            break
+        }
+    }
+
+    private func routeChanged(_ note: Notification) {
+        refreshInputs()
+        guard let pipeline, pipeline.isCapturing,
+              let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: raw),
+              [.newDeviceAvailable, .oldDeviceUnavailable, .override].contains(reason) else { return }
+        // The input format may have changed (e.g. AirPods HFP at 16 kHz); restart the tap, keep the PC link.
+        try? pipeline.resumeCapture()
+        refreshInputs()
     }
 }

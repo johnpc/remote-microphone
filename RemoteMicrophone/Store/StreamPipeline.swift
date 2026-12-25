@@ -1,13 +1,13 @@
 import Foundation
 import Network
 
-/// Mic samples → gain → 20 ms frames → Opus → WO Mic datagrams → UDP.
+/// Mic samples → processing → frames → Opus → WO Mic datagrams → UDP.
 ///
 /// Capture runs for as long as the app is "on" (that keeps iOS from suspending
 /// us in the background and drives the level meter); datagrams only flow while
 /// a PC client is attached. Runs off the main thread; reports ~10×/s.
 final class StreamPipeline {
-    typealias Progress = (Float, StreamStats) -> Void
+    typealias Progress = (FrameReport, StreamStats) -> Void
     typealias PathHandler = (MediaSender.PathState) -> Void
 
     /// Called with the media path's state (main-thread delivery is the caller's job).
@@ -18,34 +18,31 @@ final class StreamPipeline {
     private let progress: Progress
     private var capture: SampleSource?
     private let makeSource: SampleSourceFactory
-    private var chunker = FrameChunker()
-    private var framer = MediaFrameBuilder()
+    private var chunker: FrameChunker
+    private var framer: MediaFrameBuilder
     private var stats = StreamStats()
-    private var levelAccumulator: Float = 0
+    private var report = FrameReport(level: 0, clipped: false, gateOpen: false)
     private var framesSinceReport = 0
     private let lock = NSLock()
     private var sender: MediaSender?
-    private var _muted = false
-    private var _gainMultiplier: Float = 1
+    private var processor: AudioProcessor
 
     init(settings: MicSettings, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) },
          progress: @escaping Progress) throws {
         self.makeSource = makeSource
-        encoder = try OpusEncoder(bitRate: settings.bitRate)
+        let frameLength = OpusFormat.frameLength(forMilliseconds: settings.frameMs)
+        encoder = try OpusEncoder(bitRate: settings.bitRate, frameLength: frameLength)
+        chunker = FrameChunker(frameLength: frameLength)
+        framer = MediaFrameBuilder(frameDurationMs: UInt32(settings.frameMs))
         voiceProcessing = settings.voiceProcessing
-        _gainMultiplier = Gain.multiplier(decibels: settings.gainDecibels)
+        processor = AudioProcessor(settings: ProcessingSettings(settings))
         self.progress = progress
     }
 
-    /// Silences outgoing audio without tearing down the connection.
-    var muted: Bool {
-        get { lock.lock(); defer { lock.unlock() }; return _muted }
-        set { lock.lock(); _muted = newValue; lock.unlock() }
-    }
-
-    var gainDecibels: Float {
-        get { lock.lock(); defer { lock.unlock() }; return 20 * log10(_gainMultiplier) }
-        set { lock.lock(); _gainMultiplier = Gain.multiplier(decibels: newValue); lock.unlock() }
+    /// Live-tunable processing (gain, gate, AGC, mute); applies from the next frame.
+    var processing: ProcessingSettings {
+        get { lock.lock(); defer { lock.unlock() }; return processor.settings }
+        set { lock.lock(); processor.settings = newValue; lock.unlock() }
     }
 
     func start() throws {
@@ -56,10 +53,24 @@ final class StreamPipeline {
     }
 
     func stop() {
-        capture?.stop()
-        capture = nil
+        pauseCapture()
         detach()
     }
+
+    /// Stops the microphone but keeps the PC link (phone call, route change).
+    func pauseCapture() {
+        capture?.stop()
+        capture = nil
+    }
+
+    /// Restarts the microphone on the current route after a pause or route change.
+    func resumeCapture() throws {
+        pauseCapture()
+        lock.lock(); chunker.reset(); lock.unlock()
+        try start()
+    }
+
+    var isCapturing: Bool { capture != nil }
 
     /// Starts sending datagrams to a PC client.
     func attach(host: String, mediaPort: UInt16) throws {
@@ -68,7 +79,7 @@ final class StreamPipeline {
         sender?.cancel()
         sender = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
         framer.reset()
-        stats = StreamStats()
+        stats = StreamStats(startedAt: Date())
     }
 
     func detach() {
@@ -80,9 +91,12 @@ final class StreamPipeline {
     /// Entry point for captured samples (internal so tests can feed synthetic audio).
     func ingest(_ samples: [Int16]) {
         lock.lock(); defer { lock.unlock() }
-        let shaped = Gain.apply(samples, multiplier: _gainMultiplier, muted: _muted)
-        for frame in chunker.append(shaped) {
-            levelAccumulator = max(levelAccumulator, LevelMeter.level(frame))
+        for raw in chunker.append(samples) {
+            let (frame, frameReport) = processor.process(raw)
+            report.level = max(report.level, frameReport.level)
+            report.clipped = report.clipped || frameReport.clipped
+            report.gateOpen = frameReport.gateOpen
+            if frameReport.clipped { stats.clips += 1 }
             framesSinceReport += 1
             guard let sender, let packet = try? encoder.encode(frame), !packet.isEmpty,
                   packet.count <= MediaFrameBuilder.maxPayloadLength else { continue }
@@ -90,9 +104,9 @@ final class StreamPipeline {
             stats.packetsSent += 1
             stats.bytesSent += packet.count
         }
-        if framesSinceReport >= 5 {
-            progress(levelAccumulator, stats)
-            levelAccumulator = 0
+        if framesSinceReport >= 100 / Int(framer.frameDurationMs) {
+            progress(report, stats)
+            report = FrameReport(level: 0, clipped: false, gateOpen: report.gateOpen)
             framesSinceReport = 0
         }
     }

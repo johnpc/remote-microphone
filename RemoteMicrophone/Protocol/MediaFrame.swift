@@ -7,12 +7,17 @@ import Foundation
 /// One datagram carries one 20 ms Opus frame.
 struct MediaFrameBuilder {
     static let headerLength = 11
-    static let frameDurationMs: UInt32 = 20
+    static let defaultFrameDurationMs: UInt32 = 20
     /// Largest Opus packet the PC client accepts.
     static let maxPayloadLength = 1275
 
+    let frameDurationMs: UInt32
     private(set) var sequence: UInt16 = 0
     private(set) var timestamp: UInt32 = 0
+
+    init(frameDurationMs: UInt32 = MediaFrameBuilder.defaultFrameDurationMs) {
+        self.frameDurationMs = frameDurationMs
+    }
 
     /// Wraps one Opus packet and advances the sequence/timestamp counters.
     mutating func next(payload: Data) -> Data {
@@ -24,7 +29,7 @@ struct MediaFrameBuilder {
         datagram.append(0x00)
         datagram.append(payload)
         sequence &+= 1
-        timestamp &+= Self.frameDurationMs
+        timestamp &+= frameDurationMs
         return datagram
     }
 

@@ -34,6 +34,25 @@ struct StoreLogicTests {
         #expect(MicPhase.listening(port: 1).isActive)
     }
 
+    @Test func pauseAndResume() {
+        let streaming = MicPhase.streaming(host: "pc", mediaPort: 60000)
+        let paused = MicPhaseLogic.paused(streaming)
+        #expect(paused == .paused(host: "pc", reason: MicPhaseLogic.callPause))
+        #expect(paused.isActive && !paused.isStreaming && paused.title == "Paused for call")
+        #expect(MicPhaseLogic.paused(paused) == paused)
+        #expect(MicPhaseLogic.paused(.idle) == .idle)
+        #expect(MicPhaseLogic.resumed(paused, controlPort: 8125, attached: true) == .streaming(host: "pc", mediaPort: 0))
+        #expect(MicPhaseLogic.resumed(paused, controlPort: 8125, attached: false) == .clientConnected(host: "pc"))
+        #expect(MicPhaseLogic.resumed(.paused(host: nil, reason: "x"), controlPort: 8125, attached: false) == .listening(port: 8125))
+        #expect(MicPhaseLogic.resumed(streaming, controlPort: 8125, attached: true) == streaming)
+        // Server events while paused keep the pause but track the host.
+        #expect(MicPhaseLogic.next(paused, event: .clientDisconnected, controlPort: 8125) == .paused(host: nil, reason: MicPhaseLogic.callPause))
+        #expect(MicPhaseLogic.next(.paused(host: nil, reason: "x"), event: .clientConnected("pc2"), controlPort: 8125) == .paused(host: "pc2", reason: MicPhaseLogic.callPause))
+        #expect(MicPhaseLogic.next(.paused(host: nil, reason: "x"), event: .streamingStarted(host: "pc2", mediaPort: 1), controlPort: 8125) == .paused(host: "pc2", reason: MicPhaseLogic.callPause))
+        #expect(MicPhaseLogic.next(paused, event: .streamingStopped, controlPort: 8125) == paused)
+        #expect(MicPhase.listening(port: 1).host == nil && streaming.host == "pc")
+    }
+
     @Test func statsDuration() {
         var stats = StreamStats()
         stats.packetsSent = 150

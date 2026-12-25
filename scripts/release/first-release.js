@@ -177,10 +177,37 @@ async function status() {
   const subs = await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=5`);
   for (const s of subs.data) log('submission', s.id, s.attributes.state);
 }
+// Swap the build under review for the newest VALID one (or `wantBuild`): cancel the
+// open submission, wait for the version to become editable, attach, resubmit. China is
+// already opted out, so the re-triggered compliance checks do not block.
+async function swapBuild(wantBuild) {
+  const vid = await version();
+  const builds = await api('GET', `/v1/builds?filter[app]=${APP}&sort=-uploadedDate&limit=10`);
+  for (const b of builds.data) log('build', b.attributes.version, b.attributes.processingState, 'expired=' + b.attributes.expired);
+  const b = builds.data.find(b => b.attributes.processingState === 'VALID' && !b.attributes.expired && (!wantBuild || b.attributes.version === wantBuild));
+  if (!b) throw new Error('no VALID build ' + (wantBuild || ''));
+  const current = (await api('GET', `/v1/appStoreVersions/${vid}/build`)).data;
+  if (current && current.id === b.id) { log('newest build already attached', b.attributes.version); return; }
+  const subs = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=20`)).data
+    .filter(r => ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'READY_FOR_REVIEW', 'UNRESOLVED_ISSUES'].includes(r.attributes.state));
+  for (const s of subs) { await patch('reviewSubmissions', s.id, { canceled: true }).catch(e => log('cancel', s.id, String(e).slice(0, 80))); log('canceled submission', s.id, s.attributes.state); }
+  for (let i = 0; i < 40; i++) {
+    const st = (await api('GET', `/v1/appStoreVersions/${vid}`)).data.attributes.appStoreState;
+    if (['DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION', 'REJECTED'].includes(st)) { log('version now', st); break; }
+    if (i === 39) throw new Error('version never became editable: ' + st);
+    await sleep(5000);
+  }
+  if (b.attributes.usesNonExemptEncryption === null) await patch('builds', b.id, { usesNonExemptEncryption: false });
+  await api('PATCH', `/v1/appStoreVersions/${vid}/relationships/build`, { data: { type: 'builds', id: b.id } });
+  log('attached build', b.attributes.version);
+  await submit();
+}
+
 (async () => {
   const [cmd, a] = process.argv.slice(2);
   const phases = { metadata, 'attach-build': attachBuild, review, 'china-off': chinaOff, price, submit, status };
   if (cmd === 'screenshots') await screenshots(a);
+  else if (cmd === 'swap-build') await swapBuild(a);
   else if (phases[cmd]) await phases[cmd]();
-  else throw new Error('usage: metadata | screenshots <dir> | attach-build | review | china-off | price | submit | status');
+  else throw new Error('usage: metadata | screenshots <dir> | attach-build | review | china-off | price | submit | status | swap-build [buildNumber]');
 })().catch(e => { console.error('FATAL', String(e).slice(0, 3000), JSON.stringify(e.json || {}).slice(0, 2000)); process.exit(1); });

@@ -4,14 +4,16 @@ import AVFoundation
 enum OpusFormat {
     static let sampleRate: Double = 48_000
     static let channels: AVAudioChannelCount = 1
-    /// 20 ms at 48 kHz.
+    /// Default frame: 20 ms at 48 kHz (what the WO Mic client expects by default).
     static let frameLength = 960
+
+    static func frameLength(forMilliseconds ms: Int) -> Int { Int(sampleRate) * ms / 1000 }
 
     static var pcm: AVAudioFormat {
         AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: channels, interleaved: true)!
     }
 
-    static var opus: AVAudioFormat? {
+    static func opus(frameLength: Int = frameLength) -> AVAudioFormat? {
         var description = AudioStreamBasicDescription(
             mSampleRate: sampleRate, mFormatID: kAudioFormatOpus, mFormatFlags: 0,
             mBytesPerPacket: 0, mFramesPerPacket: UInt32(frameLength), mBytesPerFrame: 0,
@@ -26,28 +28,30 @@ enum OpusEncoderError: Error {
     case conversionFailed(String)
 }
 
-/// Encodes 20 ms PCM frames to Opus packets with the system codec.
+/// Encodes fixed-size PCM frames to Opus packets with the system codec.
 final class OpusEncoder {
+    let frameLength: Int
     private let converter: AVAudioConverter
     private let input: AVAudioPCMBuffer
     private let output: AVAudioCompressedBuffer
 
-    init(bitRate: Int) throws {
-        guard let opus = OpusFormat.opus else { throw OpusEncoderError.formatUnavailable }
+    init(bitRate: Int, frameLength: Int = OpusFormat.frameLength) throws {
+        guard let opus = OpusFormat.opus(frameLength: frameLength) else { throw OpusEncoderError.formatUnavailable }
         guard let converter = AVAudioConverter(from: OpusFormat.pcm, to: opus) else {
             throw OpusEncoderError.converterUnavailable
         }
         converter.bitRate = bitRate
         self.converter = converter
-        input = AVAudioPCMBuffer(pcmFormat: OpusFormat.pcm, frameCapacity: AVAudioFrameCount(OpusFormat.frameLength))!
+        self.frameLength = frameLength
+        input = AVAudioPCMBuffer(pcmFormat: OpusFormat.pcm, frameCapacity: AVAudioFrameCount(frameLength))!
         output = AVAudioCompressedBuffer(format: opus, packetCapacity: 1, maximumPacketSize: converter.maximumOutputPacketSize)
     }
 
     var bitRate: Int { converter.bitRate }
 
-    /// Encodes exactly one frame of `OpusFormat.frameLength` samples.
+    /// Encodes exactly one frame of `frameLength` samples.
     func encode(_ samples: [Int16]) throws -> Data {
-        precondition(samples.count == OpusFormat.frameLength, "Opus frame must be \(OpusFormat.frameLength) samples")
+        precondition(samples.count == frameLength, "Opus frame must be \(frameLength) samples")
         input.frameLength = AVAudioFrameCount(samples.count)
         samples.withUnsafeBufferPointer { source in
             input.int16ChannelData![0].update(from: source.baseAddress!, count: samples.count)

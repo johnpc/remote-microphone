@@ -22,9 +22,16 @@ drops the connection after about 5 s without audio datagrams.
 
 ## Settings
 
-Control port, media port, Opus bit rate, input gain, noise suppression / echo
-cancellation (Apple voice processing), keep screen awake, start on launch. Mute
-is a button on the main screen.
+- **Mode**: Voice (Apple voice processing, noise gate, optional auto gain, 32 kbps) or
+  Music (raw capture, 96 kbps) for instruments and singing.
+- **Microphone**: automatic, or pick a built-in / wired / Bluetooth / USB input; the live
+  input is shown on the main screen.
+- **Gain**, **noise gate sensitivity** (cut below N dBFS with attack/hold/release),
+  **auto gain**, **bit rate**, **frame size** (20 ms standard or 10 ms low latency).
+- Control and media ports, keep screen awake, start on launch. Mute is a button on the
+  main screen; the meter has a clip indicator and a stats line (duration, kbps, packets, clips).
+- A phone call pauses capture ("Paused for call") and resumes afterwards; AirPods
+  connecting or disconnecting switches the input without dropping the PC link.
 
 ## Layout
 

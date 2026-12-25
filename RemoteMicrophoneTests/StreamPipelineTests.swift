@@ -10,8 +10,10 @@ struct StreamPipelineTests {
         let receiver = try UDPCollector()
         let port = try await receiver.ready()
         let reports = ProgressLog()
-        let pipeline = try StreamPipeline(settings: MicSettings()) { level, stats in
-            Task { await reports.append(level: level, stats: stats) }
+        var settings = MicSettings()
+        settings.noiseGate = false
+        let pipeline = try StreamPipeline(settings: settings) { report, stats in
+            Task { await reports.append(level: report.level, stats: stats) }
         }
         try pipeline.attach(host: "127.0.0.1", mediaPort: port)
 
@@ -45,13 +47,15 @@ struct StreamPipelineTests {
         let receiver = try UDPCollector()
         let port = try await receiver.ready()
         let reports = ProgressLog()
-        let pipeline = try StreamPipeline(settings: MicSettings()) { level, stats in
-            Task { await reports.append(level: level, stats: stats) }
+        let pipeline = try StreamPipeline(settings: MicSettings()) { report, stats in
+            Task { await reports.append(level: report.level, stats: stats) }
         }
-        pipeline.muted = true
-        pipeline.gainDecibels = 6
-        #expect(abs(pipeline.gainDecibels - 6) < 0.01)
-        #expect(pipeline.muted)
+        var processing = pipeline.processing
+        processing.muted = true
+        processing.gainDecibels = 6
+        pipeline.processing = processing
+        #expect(abs(pipeline.processing.gainDecibels - 6) < 0.01)
+        #expect(pipeline.processing.muted)
         try pipeline.attach(host: "127.0.0.1", mediaPort: port)
         pipeline.ingest([Int16](repeating: 12000, count: OpusFormat.frameLength * 5))
         let datagrams = try await receiver.collect(count: 5)
@@ -63,6 +67,7 @@ struct StreamPipelineTests {
     @Test func rejectsPortZero() throws {
         let pipeline = try StreamPipeline(settings: MicSettings()) { _, _ in }
         #expect(throws: StreamPipeline.PipelineError.self) { try pipeline.attach(host: "127.0.0.1", mediaPort: 0) }
+        #expect(!pipeline.isCapturing)
     }
 }
 
@@ -142,10 +147,13 @@ final class UDPCollector: @unchecked Sendable {
         let receiver = try UDPCollector()
         let port = try await receiver.ready()
         let reports = ProgressLog()
-        let pipeline = try StreamPipeline(settings: MicSettings(), makeSource: { SyntheticToneSource(handler: $0) }) { level, stats in
-            Task { await reports.append(level: level, stats: stats) }
+        let pipeline = try StreamPipeline(settings: MicSettings(), makeSource: { SyntheticToneSource(handler: $0) }) { report, stats in
+            Task { await reports.append(level: report.level, stats: stats) }
         }
         try pipeline.start()
+        #expect(pipeline.isCapturing)
+        try pipeline.resumeCapture()
+        #expect(pipeline.isCapturing)
         try pipeline.attach(host: "127.0.0.1", mediaPort: port)
         let datagrams = try await receiver.collect(count: 5)
         #expect(datagrams.count == 5)
