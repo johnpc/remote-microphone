@@ -8,6 +8,10 @@ import Network
 /// a PC client is attached. Runs off the main thread; reports ~10×/s.
 final class StreamPipeline {
     typealias Progress = (Float, StreamStats) -> Void
+    typealias PathHandler = (MediaSender.PathState) -> Void
+
+    /// Called with the media path's state (main-thread delivery is the caller's job).
+    var onPathState: PathHandler?
 
     private let encoder: OpusEncoder
     private let voiceProcessing: Bool
@@ -62,7 +66,7 @@ final class StreamPipeline {
         guard mediaPort > 0, let port = NWEndpoint.Port(rawValue: mediaPort) else { throw PipelineError.badPort }
         lock.lock(); defer { lock.unlock() }
         sender?.cancel()
-        sender = MediaSender(host: NWEndpoint.Host(host), port: port)
+        sender = MediaSender(host: NWEndpoint.Host(host), port: port) { [weak self] state in self?.onPathState?(state) }
         framer.reset()
         stats = StreamStats()
     }

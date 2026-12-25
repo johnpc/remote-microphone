@@ -70,6 +70,12 @@ final class MicStore: ObservableObject {
                 }
             }
             pipeline.muted = isMuted
+            pipeline.onPathState = { [weak self] state in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.phase = MicPhaseLogic.next(self.phase, path: state)
+                }
+            }
             try pipeline.start()
             self.pipeline = pipeline
         } catch {

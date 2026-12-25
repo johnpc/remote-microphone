@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Testing
 @testable import RemoteMicrophone
 
@@ -86,5 +87,27 @@ struct StoreLogicTests {
         let real = LaunchOptions.sampleSourceFactory(arguments: ["app"])
         #expect(synthetic({ _ in }) is SyntheticToneSource)
         #expect(real({ _ in }) is MicrophoneCapture)
+    }
+
+    @Test func localNetworkDenialBlocksAndRecovers() {
+        let streaming = MicPhase.streaming(host: "pc", mediaPort: 49152)
+        let blocked = MicPhaseLogic.next(streaming, path: .localNetworkDenied)
+        #expect(blocked == .blocked(host: "pc", reason: MicPhaseLogic.localNetworkHint))
+        #expect(blocked.isActive && !blocked.isStreaming)
+        #expect(blocked.title.contains("Local Network"))
+        #expect(MicPhaseLogic.next(blocked, path: .ready) == .streaming(host: "pc", mediaPort: 0))
+        #expect(MicPhaseLogic.next(streaming, path: .connecting) == streaming)
+        #expect(MicPhaseLogic.next(.listening(port: 1), path: .localNetworkDenied) == .listening(port: 1))
+        #expect(MicPhaseLogic.next(streaming, path: .failed("boom")) == .blocked(host: "pc", reason: "boom"))
+        #expect(MicPhaseLogic.next(blocked, event: .clientDisconnected, controlPort: 1488) == .listening(port: 1488))
+        #expect(MicPhaseLogic.next(blocked, event: .streamingStopped, controlPort: 1488) == .clientConnected(host: "pc"))
+    }
+
+    @Test func pathStateMapping() {
+        #expect(MediaSender.pathState(for: .ready) == .ready)
+        #expect(MediaSender.pathState(for: .setup) == .connecting)
+        #expect(MediaSender.pathState(for: .waiting(.posix(.EPERM))) == .localNetworkDenied)
+        #expect(MediaSender.pathState(for: .waiting(.posix(.ENETDOWN))) == .connecting)
+        #expect(MediaSender.pathState(for: .failed(.posix(.ECONNREFUSED))) == .failed(NWError.posix(.ECONNREFUSED).localizedDescription))
     }
 }

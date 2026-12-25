@@ -26,6 +26,7 @@ struct StatusHeader: View {
         case .listening: return "wifi"
         case .clientConnected: return "desktopcomputer"
         case .streaming: return "waveform"
+        case .blocked: return "lock.shield"
         case .error: return "exclamationmark.triangle"
         }
     }
@@ -35,6 +36,7 @@ struct StatusHeader: View {
         case .idle: return .secondary
         case .listening, .clientConnected: return .blue
         case .streaming: return .green
+        case .blocked: return .orange
         case .error: return .red
         }
     }

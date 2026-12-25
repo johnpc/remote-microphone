@@ -49,4 +49,11 @@ struct AudioLogicTests {
         let second = try encoder.encode([Int16](repeating: 0, count: OpusFormat.frameLength))
         #expect(!second.isEmpty)
     }
+
+    @Test func voiceChatModeRequiresPlayAndRecord() {
+        let processed = AudioSessionConfig.categoryAndMode(voiceProcessing: true)
+        #expect(processed.0 == .playAndRecord && processed.1 == .voiceChat)
+        let raw = AudioSessionConfig.categoryAndMode(voiceProcessing: false)
+        #expect(raw.0 == .record && raw.1 == .measurement)
+    }
 }
