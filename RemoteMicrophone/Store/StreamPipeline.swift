@@ -15,6 +15,7 @@ final class StreamPipeline {
 
     private let encoder: OpusEncoder
     private let voiceProcessing: Bool
+    private let wantsPlayback: Bool
     private let progress: Progress
     private var capture: SampleSource?
     private let makeSource: SampleSourceFactory
@@ -27,6 +28,8 @@ final class StreamPipeline {
     private var sender: MediaSender?
     private var codec: MediaCodec = .opus
     private var processor: AudioProcessor
+    private var monitor: MonitorPlayer?
+    private var recorder: BackupRecorder?
 
     init(settings: MicSettings, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) },
          progress: @escaping Progress) throws {
@@ -36,6 +39,7 @@ final class StreamPipeline {
         chunker = FrameChunker(frameLength: frameLength)
         framer = MediaFrameBuilder(frameDurationMs: UInt32(settings.frameMs))
         voiceProcessing = settings.voiceProcessing
+        wantsPlayback = settings.monitoring
         processor = AudioProcessor(settings: ProcessingSettings(settings))
         self.progress = progress
     }
@@ -48,7 +52,7 @@ final class StreamPipeline {
 
     func start() throws {
         let capture = makeSource { [weak self] samples in self?.ingest(samples) }
-        if capture is MicrophoneCapture { try AudioSessionConfig.activate(voiceProcessing: voiceProcessing) }
+        if capture is MicrophoneCapture { try AudioSessionConfig.activate(voiceProcessing: voiceProcessing, playback: wantsPlayback) }
         try capture.start()
         self.capture = capture
     }
@@ -56,7 +60,36 @@ final class StreamPipeline {
     func stop() {
         pauseCapture()
         detach()
+        setMonitoring(false)
     }
+
+    /// Headphone monitoring of the processed signal (caller checks the route).
+    func setMonitoring(_ on: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        if on, monitor == nil {
+            let player = MonitorPlayer()
+            if (try? player.start()) != nil { monitor = player }
+        } else if !on {
+            monitor?.stop()
+            monitor = nil
+        }
+    }
+
+    var isMonitoring: Bool { lock.lock(); defer { lock.unlock() }; return monitor != nil }
+
+    /// Local WAV copy of what is sent while a PC is attached.
+    func setBackupRecording(_ on: Bool, host: String?) {
+        lock.lock(); defer { lock.unlock() }
+        if on, recorder == nil, let host {
+            let rec = BackupRecorder()
+            if (try? rec.start(host: host)) != nil { recorder = rec }
+        } else if !on {
+            recorder?.stop()
+            recorder = nil
+        }
+    }
+
+    var backupURL: URL? { lock.lock(); defer { lock.unlock() }; return recorder?.url }
 
     /// Stops the microphone but keeps the PC link (phone call, route change).
     func pauseCapture() {
@@ -88,6 +121,8 @@ final class StreamPipeline {
         lock.lock(); defer { lock.unlock() }
         sender?.cancel()
         sender = nil
+        recorder?.stop()
+        recorder = nil
     }
 
     /// Entry point for captured samples (internal so tests can feed synthetic audio).
@@ -100,8 +135,10 @@ final class StreamPipeline {
             report.gateOpen = frameReport.gateOpen
             if frameReport.clipped { stats.clips += 1 }
             framesSinceReport += 1
+            monitor?.play(frame)
             guard let sender, let packet = Self.encode(frame, codec: codec, encoder: encoder) else { continue }
             sender.send(framer.next(payload: packet, codec: codec))
+            recorder?.write(frame)
             stats.packetsSent += 1
             stats.bytesSent += packet.count
         }

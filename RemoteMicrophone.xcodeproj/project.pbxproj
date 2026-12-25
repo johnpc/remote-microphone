@@ -23,8 +23,10 @@
 		43BDCD5CD24D2A921D6762E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68AEEF4C5E412F8E578AA177 /* SettingsView.swift */; };
 		4BB31822A874D6430DD47F3F /* Gain.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F007F779A195E9E58BCFFF /* Gain.swift */; };
 		4E01F06E6C17A5A52FE65CE8 /* MicSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6334F72920CF0DA298C0B1A8 /* MicSettings.swift */; };
+		599C0A26C7B7B7D78590900E /* MonitorPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F88F43D138704AB3C160B04 /* MonitorPlayer.swift */; };
 		5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A2C9F7CC02A2F6D45310BF /* MicState.swift */; };
 		69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */; };
+		6B6420AFB44C1ED4F3CF183B /* BackupRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B05516268ED71ED0DDE1E95 /* BackupRecorder.swift */; };
 		6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F8619388EBF938CAD3C153 /* ControlServerTests.swift */; };
 		6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15037552F81D322D39852A31 /* SampleSource.swift */; };
 		6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416D0F07A8E5A6A78206689C /* ControlSession.swift */; };
@@ -33,6 +35,7 @@
 		7A2C0298461E77ABDF1C5B61 /* MediaFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76145E53290C720302E3AC38 /* MediaFrameTests.swift */; };
 		8449CDE5D0F8508382E09C46 /* StreamWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C1DFAA14CB168480CFF7D9 /* StreamWatchdog.swift */; };
 		8D78298572003733729ECA42 /* StreamPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD89A17C4133D2CF4209ED3 /* StreamPipelineTests.swift */; };
+		8EB4C44A72682A906C915A6A /* RemoteMicIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */; };
 		8FA1112DC72ADA1056F429C0 /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360496F77586CFBB8CCD05EB /* SessionTests.swift */; };
 		95A9A3B665830F467D93D7DA /* ControlMessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCC23FC7CA4D730D3EEB396 /* ControlMessageTests.swift */; };
 		9FFAB39EB2CFF4DB862417F2 /* SessionLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29AE2B8E4337808CCA097465 /* SessionLog.swift */; };
@@ -45,6 +48,7 @@
 		D30A1AD09AF3A2C11695B90E /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */; };
 		D91F6B2899BCDC16787AD28B /* FrameChunker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B465FF98A13E162EA148DAF1 /* FrameChunker.swift */; };
 		E7B218736230549A9E0BFB5D /* HandshakeReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */; };
+		F0CAD90AA7A7C275E745D2F9 /* MonitoringBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB9BE5E6A5EAE22CC5B899B /* MonitoringBackupTests.swift */; };
 		FBA3DB7F5656D8CA31F5D4C4 /* ControlMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBD218997239BAC5788A81F /* ControlMessage.swift */; };
 		FD977979A921C6D0791AC4C3 /* NoiseGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C548CEBA8DE299BD5241631 /* NoiseGate.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +71,7 @@
 		26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducer.swift; sourceTree = "<group>"; };
 		29AE2B8E4337808CCA097465 /* SessionLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLog.swift; sourceTree = "<group>"; };
 		360496F77586CFBB8CCD05EB /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+		3F88F43D138704AB3C160B04 /* MonitorPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorPlayer.swift; sourceTree = "<group>"; };
 		416D0F07A8E5A6A78206689C /* ControlSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlSession.swift; sourceTree = "<group>"; };
 		48C1DFAA14CB168480CFF7D9 /* StreamWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamWatchdog.swift; sourceTree = "<group>"; };
 		4A237E0ED6C90E93F83DE904 /* HandshakeReducerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducerTests.swift; sourceTree = "<group>"; };
@@ -81,7 +86,9 @@
 		68AEEF4C5E412F8E578AA177 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6F5C7DDC8D1E5B828FF73659 /* AutoGain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoGain.swift; sourceTree = "<group>"; };
 		74F8619388EBF938CAD3C153 /* ControlServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServerTests.swift; sourceTree = "<group>"; };
+		7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMicIntents.swift; sourceTree = "<group>"; };
 		76145E53290C720302E3AC38 /* MediaFrameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFrameTests.swift; sourceTree = "<group>"; };
+		7B05516268ED71ED0DDE1E95 /* BackupRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRecorder.swift; sourceTree = "<group>"; };
 		7CD89A17C4133D2CF4209ED3 /* StreamPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPipelineTests.swift; sourceTree = "<group>"; };
 		9004001086803883DAEAA876 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionConfig.swift; sourceTree = "<group>"; };
@@ -92,6 +99,7 @@
 		BDD434C67EDDA05842890CD1 /* AudioInputs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputs.swift; sourceTree = "<group>"; };
 		BFA13932856E74C32F16EEA4 /* RemoteMicrophoneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RemoteMicrophoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0A2C9F7CC02A2F6D45310BF /* MicState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicState.swift; sourceTree = "<group>"; };
+		CCB9BE5E6A5EAE22CC5B899B /* MonitoringBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitoringBackupTests.swift; sourceTree = "<group>"; };
 		D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServer.swift; sourceTree = "<group>"; };
 		DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteMicrophone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPipeline.swift; sourceTree = "<group>"; };
@@ -148,6 +156,7 @@
 				6334F72920CF0DA298C0B1A8 /* MicSettings.swift */,
 				C0A2C9F7CC02A2F6D45310BF /* MicState.swift */,
 				EC842AF1926B0A19A199FFE0 /* MicStore.swift */,
+				7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */,
 				29AE2B8E4337808CCA097465 /* SessionLog.swift */,
 				DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */,
 			);
@@ -162,6 +171,7 @@
 				74F8619388EBF938CAD3C153 /* ControlServerTests.swift */,
 				4A237E0ED6C90E93F83DE904 /* HandshakeReducerTests.swift */,
 				76145E53290C720302E3AC38 /* MediaFrameTests.swift */,
+				CCB9BE5E6A5EAE22CC5B899B /* MonitoringBackupTests.swift */,
 				B910358519F16D3F83B59609 /* ProcessingTests.swift */,
 				360496F77586CFBB8CCD05EB /* SessionTests.swift */,
 				DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */,
@@ -216,10 +226,12 @@
 				F9181DA57CCDD33BF0B33DD1 /* AudioProcessor.swift */,
 				9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */,
 				6F5C7DDC8D1E5B828FF73659 /* AutoGain.swift */,
+				7B05516268ED71ED0DDE1E95 /* BackupRecorder.swift */,
 				B465FF98A13E162EA148DAF1 /* FrameChunker.swift */,
 				E9F007F779A195E9E58BCFFF /* Gain.swift */,
 				F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */,
 				4F7339310944388FA5CEA98D /* MicrophoneCapture.swift */,
+				3F88F43D138704AB3C160B04 /* MonitorPlayer.swift */,
 				4C548CEBA8DE299BD5241631 /* NoiseGate.swift */,
 				152BE044D9006DCFF4661888 /* OpusEncoder.swift */,
 				15037552F81D322D39852A31 /* SampleSource.swift */,
@@ -326,6 +338,7 @@
 				6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */,
 				0DD0A2B14FB76DBC088DF968 /* HandshakeReducerTests.swift in Sources */,
 				7A2C0298461E77ABDF1C5B61 /* MediaFrameTests.swift in Sources */,
+				F0CAD90AA7A7C275E745D2F9 /* MonitoringBackupTests.swift in Sources */,
 				BD53DB879752763055DAFC5B /* ProcessingTests.swift in Sources */,
 				8FA1112DC72ADA1056F429C0 /* SessionTests.swift in Sources */,
 				CBD1FC8D6171836CEAA5A9FC /* StoreLogicTests.swift in Sources */,
@@ -341,6 +354,7 @@
 				2849A32F4ED585C02C3D0465 /* AudioProcessor.swift in Sources */,
 				3313AECC95F5DA9192DFE1B8 /* AudioSessionConfig.swift in Sources */,
 				BD076F2BE721060E72A37600 /* AutoGain.swift in Sources */,
+				6B6420AFB44C1ED4F3CF183B /* BackupRecorder.swift in Sources */,
 				CB537A14DBBA68EDE2B905A4 /* ContentView.swift in Sources */,
 				FBA3DB7F5656D8CA31F5D4C4 /* ControlMessage.swift in Sources */,
 				69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */,
@@ -356,10 +370,12 @@
 				5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */,
 				A75B1487965E3A1F751DBC0C /* MicStore.swift in Sources */,
 				1F912FA3264517CD066D2B28 /* MicrophoneCapture.swift in Sources */,
+				599C0A26C7B7B7D78590900E /* MonitorPlayer.swift in Sources */,
 				34B537CCC399691095F0382B /* NetworkAddress.swift in Sources */,
 				FD977979A921C6D0791AC4C3 /* NoiseGate.swift in Sources */,
 				793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */,
 				429F033293CBBA6E4C80A5C4 /* PairingCode.swift in Sources */,
+				8EB4C44A72682A906C915A6A /* RemoteMicIntents.swift in Sources */,
 				2C58D9FAF756E9CAB88CEFC7 /* RemoteMicrophoneApp.swift in Sources */,
 				6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */,
 				9FFAB39EB2CFF4DB862417F2 /* SessionLog.swift in Sources */,

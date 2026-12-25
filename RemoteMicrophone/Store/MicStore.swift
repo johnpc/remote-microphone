@@ -6,12 +6,16 @@ import UIKit
 /// Owns the whole pipeline: control server → mic capture → processing → Opus → UDP.
 @MainActor
 final class MicStore: ObservableObject {
+    /// The live store, for Siri/Shortcuts intents.
+    static weak var shared: MicStore?
     @Published private(set) var phase: MicPhase = .idle
     @Published private(set) var meter = FrameReport(level: 0, clipped: false, gateOpen: true)
     @Published private(set) var stats = StreamStats()
     @Published private(set) var localAddress: String?
     @Published private(set) var inputs: [AudioInput] = []
     @Published private(set) var liveInput: AudioInput?
+    /// Monitoring was requested but the output is a speaker (would feed back).
+    @Published private(set) var monitoringBlocked = false
     @Published var isMuted = false {
         didSet { pushProcessing() }
     }
@@ -31,6 +35,7 @@ final class MicStore: ObservableObject {
     init(settingsStore: SettingsStore, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) }) {
         self.settingsStore = settingsStore
         self.makeSource = makeSource
+        Self.shared = self
         refreshAddress()
         refreshInputs()
         settingsStore.$settings
@@ -38,6 +43,8 @@ final class MicStore: ObservableObject {
             .sink { [weak self] settings in
                 self?.pushProcessing(settings)
                 AudioInputs.select(uid: settings.preferredInputUID)
+                self?.applyMonitoring(settings)
+                self?.pipeline?.setBackupRecording(settings.backupRecording, host: self?.phase.host)
             }
             .store(in: &subscriptions)
         observeAudioSession()
@@ -79,6 +86,14 @@ final class MicStore: ObservableObject {
     func refreshInputs() {
         inputs = AudioInputs.available()
         liveInput = AudioInputs.resolve(preferred: settings.preferredInputUID, available: inputs, current: AudioInputs.current())
+        applyMonitoring(settings)
+    }
+
+    /// Turns headphone monitoring on only when the current output cannot feed back.
+    private func applyMonitoring(_ settings: MicSettings) {
+        let allowed = RoutePolicy.monitoringAllowed(outputPortTypes: RoutePolicy.currentOutputPortTypes())
+        monitoringBlocked = settings.monitoring && !allowed
+        pipeline?.setMonitoring(settings.monitoring && allowed)
     }
 
     /// Effective mute: push-to-talk (hold to speak) or the manual button.
@@ -111,6 +126,7 @@ final class MicStore: ObservableObject {
             try pipeline.start()
             self.pipeline = pipeline
             refreshInputs()
+            applyMonitoring(settings)
         } catch {
             phase = .error("Could not start microphone: \(error.localizedDescription)")
         }
@@ -136,6 +152,7 @@ final class MicStore: ObservableObject {
             }
             session.connected(host: host)
             watchdog.start(host: host)
+            pipeline?.setBackupRecording(settings.backupRecording, host: host)
         case .streamingStopped, .clientDisconnected:
             pipeline?.detach()
             session.disconnected()

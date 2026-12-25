@@ -11,6 +11,19 @@ struct SettingsView: View {
                 audio
                 network
                 Section {
+                    Toggle("Monitor in headphones", isOn: $settingsStore.settings.monitoring)
+                    if micStore.monitoringBlocked {
+                        Text("Connect headphones to hear yourself; the speaker would feed back into the mic.")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
+                    Toggle("Keep a backup recording while streaming", isOn: $settingsStore.settings.backupRecording)
+                    if settingsStore.settings.backupRecording {
+                        Text("WAV files land in Files → On My iPhone → Remote Mic → Recordings.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: { Text("Monitoring & backup") }
+
+                Section {
                     Toggle("Push to talk (hold to speak)", isOn: $settingsStore.settings.pushToTalk)
                     Toggle("Keep screen awake while on", isOn: $settingsStore.settings.keepAwake)
                     Toggle("Start listening when app opens", isOn: $settingsStore.settings.startOnLaunch)

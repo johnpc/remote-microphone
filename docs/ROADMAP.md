@@ -23,8 +23,9 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Bonjour advertising (`_remotemic._tcp`) for our own receivers
 - [x] QR code of address:port (tap the address card)
 - [x] Local notification when the stream dies in the background (dead-man's switch)
-- [ ] Live Activity + lock-screen status; Shortcuts/App Intents (Start, Stop, Mute) and a widget
-- [ ] Local monitoring into wired headphones
+- [x] Shortcuts/App Intents (Start, Stop, Toggle Mute) with Siri phrases
+- [ ] Live Activity + lock-screen status; widget
+- [x] Local monitoring into headphones (blocked on speaker routes to avoid feedback)
 
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)
 - [x] Windows receiver (Rust CLI, `receiver/`): v2 hello negotiates PCM16, keep-alive echoes, Bonjour discovery,
@@ -32,7 +33,7 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Mac receiver: same binary with `--device BlackHole` (BlackHole provides the virtual device)
 - [ ] Tray UI / installer for the receiver (today: `run-receiver.cmd` logon task + Windows Firewall rule)
 - [ ] Encrypted transport + proper keep-alive once both ends are ours
-- [ ] Local backup recording while streaming
+- [x] Local backup recording while streaming (WAV in Files → Remote Mic → Recordings)
 - [ ] Apple Watch companion (mute / PTT / meter)
 - [ ] USB transport (needs a usbmuxd-style tunnel on the PC side)
 

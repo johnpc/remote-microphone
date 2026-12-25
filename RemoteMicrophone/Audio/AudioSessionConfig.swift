@@ -6,9 +6,10 @@ enum AudioSessionConfig {
     /// `.voiceChat` mode, which iOS only accepts with `.playAndRecord`; the raw
     /// path is `.record` + `.measurement`. Either keeps the mic alive in the
     /// background together with the `audio` background mode.
-    static func activate(voiceProcessing: Bool) throws {
+    static func activate(voiceProcessing: Bool, playback: Bool = false) throws {
         let session = AVAudioSession.sharedInstance()
-        let (category, mode) = categoryAndMode(voiceProcessing: voiceProcessing)
+        var (category, mode) = categoryAndMode(voiceProcessing: voiceProcessing)
+        if playback { category = .playAndRecord }
         try session.setCategory(category, mode: mode, options: [.allowBluetoothHFP])
         try session.setPreferredSampleRate(OpusFormat.sampleRate)
         try session.setPreferredIOBufferDuration(0.02)

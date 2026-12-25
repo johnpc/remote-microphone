@@ -26,6 +26,8 @@ struct MicSettings: Codable, Equatable {
     var frameMs: Int = 20
     var preferredInputUID: String?
     var pushToTalk = false
+    var monitoring = false
+    var backupRecording = false
     var keepAwake = true
     var startOnLaunch = false
 

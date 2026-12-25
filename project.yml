@@ -30,6 +30,9 @@ targets:
         UIBackgroundModes: [audio]
         # Bonjour type we advertise (and that our own receivers browse for).
         NSBonjourServices: [_remotemic._tcp]
+        # Backup recordings are plain WAVs the user can grab from the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic
