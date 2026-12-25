@@ -14,7 +14,12 @@ audio into an output device that apps see as a microphone:
 cargo run --release -- --list-devices
 cargo run --release -- --phone 10.0.0.105            # or omit --phone to use Bonjour
 cargo run --release -- --device BlackHole --buffer-ms 60
+cargo run --release -- --tray                       # system-tray icon: status, Pause/Resume, Quit
 ```
+
+Audio between a Remote Mic phone and this receiver is encrypted (X25519 key agreement in the
+hello, ChaCha20-Poly1305 per datagram); `--plaintext` turns that off. The receiver reports
+datagrams/lost/underruns back to the phone every 2 s, which the app shows as "N lost".
 
 Protocol: TCP 8125 hello `0x72 [1, codec]` → configure (UDP port) → start; media
 datagrams `04 00 | len | seq | ts | codec | payload`, PCM16 LE 48 kHz mono; the phone

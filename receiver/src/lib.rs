@@ -11,3 +11,4 @@ pub mod jitter;
 pub mod output;
 pub mod protocol;
 pub mod session;
+pub mod tray;

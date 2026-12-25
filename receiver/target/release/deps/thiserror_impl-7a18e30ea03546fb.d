@@ -1,0 +1,17 @@
+/Users/xss/repo/remote-microphone/receiver/target/release/deps/thiserror_impl-7a18e30ea03546fb.d: /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/lib.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/ast.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/attr.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/expand.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fallback.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fmt.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/generics.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/prop.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/scan_expr.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/unraw.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/valid.rs
+
+/Users/xss/repo/remote-microphone/receiver/target/release/deps/libthiserror_impl-7a18e30ea03546fb.dylib: /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/lib.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/ast.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/attr.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/expand.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fallback.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fmt.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/generics.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/prop.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/scan_expr.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/unraw.rs /Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/valid.rs
+
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/lib.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/ast.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/attr.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/expand.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fallback.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/fmt.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/generics.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/prop.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/scan_expr.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/unraw.rs:
+/Users/xss/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24/src/valid.rs:
+
+# env-dep:CARGO_PKG_VERSION_PATCH=24

@@ -32,7 +32,7 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] Windows receiver (Rust CLI, `receiver/`): v2 hello negotiates PCM16, keep-alive echoes, Bonjour discovery,
       jitter buffer, plays into VB-Cable; verified end to end on John's PC (phone tone → CABLE Output at -15 dBFS)
 - [x] Mac receiver: same binary with `--device BlackHole` (BlackHole provides the virtual device)
-- [ ] Tray UI / installer for the receiver (today: `run-receiver.cmd` logon task + Windows Firewall rule)
+- [x] Tray mode for the receiver (`--tray`: status, Pause/Resume, Quit); installer still = logon task + firewall rule
 - [x] Encrypted transport (X25519 + HKDF + ChaCha20-Poly1305 per datagram) and keep-alive echoes; receiver reports loss/underruns back and the phone shows "N lost"
 - [x] Local backup recording while streaming (WAV in Files → Remote Mic → Recordings)
 - [ ] Apple Watch companion (mute / PTT / meter)

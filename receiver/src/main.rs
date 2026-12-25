@@ -43,6 +43,9 @@ struct Args {
     /// Send audio in the clear (default: X25519 + ChaCha20-Poly1305 with Remote Mic phones).
     #[arg(long)]
     plaintext: bool,
+    /// Show a system-tray icon with status, Pause/Resume and Quit.
+    #[arg(long)]
+    tray: bool,
 }
 
 fn main() -> Result<()> {
@@ -54,27 +57,74 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let stop = Arc::new(AtomicBool::new(false));
-    {
-        let stop = stop.clone();
-        ctrlc_handler(move || stop.store(true, Ordering::Relaxed));
+    let paused = Arc::new(AtomicBool::new(false));
+    #[cfg(feature = "tray")]
+    if args.tray {
+        use remotemic_receiver::tray::ui::{run as run_tray, TrayState};
+        let state = Arc::new(TrayState::default());
+        let worker_state = state.clone();
+        let (worker_stop, worker_paused) = (stop.clone(), paused.clone());
+        std::thread::spawn(move || {
+            let status = move |s: String| {
+                println!("{s}");
+                *worker_state.status.lock().unwrap() = s;
+            };
+            if let Err(e) = run_loop(&args, &status, &worker_stop, &worker_paused) {
+                status(format!("error: {e:#}"));
+            }
+        });
+        let watcher = state.clone();
+        let stop_on_quit = stop.clone();
+        std::thread::spawn(move || loop {
+            if watcher.quit.load(Ordering::Relaxed) {
+                stop_on_quit.store(true, Ordering::Relaxed);
+                break;
+            }
+            paused.store(watcher.paused.load(Ordering::Relaxed), Ordering::Relaxed);
+            std::thread::sleep(Duration::from_millis(200));
+        });
+        run_tray(state);
+        return Ok(());
     }
+    run_loop(&args, &|s| println!("{s}"), &stop, &paused)
+}
+
+/// Discover (or dial) the phone and run sessions until `stop`; `paused` holds between sessions.
+fn run_loop(
+    args: &Args,
+    status: &dyn Fn(String),
+    stop: &AtomicBool,
+    paused: &AtomicBool,
+) -> Result<()> {
     let jitter = Arc::new(Mutex::new(JitterBuffer::new(args.buffer_ms, SAMPLE_RATE)));
     let _stream = if args.no_audio {
-        println!("output: none (--no-audio)");
+        status("output: none (--no-audio)".into());
         None
     } else {
         let device = output::find_device(&args.device)?;
-        println!("output: {}", device_name(&device));
+        status(format!("output: {}", device_name(&device)));
         Some(output::play(&device, jitter.clone(), SAMPLE_RATE)?)
     };
     while !stop.load(Ordering::Relaxed) {
+        if paused.load(Ordering::Relaxed) {
+            status("paused".into());
+            std::thread::sleep(Duration::from_millis(500));
+            continue;
+        }
         let phone = match &args.phone {
             Some(p) => parse_phone(p, args.control_port)?,
             None => {
-                println!("looking for a phone on the network…");
-                let (name, addr) = discovery::find_phone(Duration::from_secs(10))?;
-                println!("found {name} at {addr}");
-                addr
+                status("looking for a phone on the network…".into());
+                match discovery::find_phone(Duration::from_secs(10)) {
+                    Ok((name, addr)) => {
+                        status(format!("found {name} at {addr}"));
+                        addr
+                    }
+                    Err(e) => {
+                        status(format!("{e:#}"));
+                        continue;
+                    }
+                }
             }
         };
         let cfg = SessionConfig {
@@ -87,19 +137,19 @@ fn main() -> Result<()> {
             encrypt: !args.plaintext,
         };
         let mut sink = jitter.clone();
-        match session::run(&cfg, &mut sink, &stop, &|m| println!("{m}")) {
-            Ok(stats) => println!("session ended: {stats:?}"),
-            Err(e) => println!("session ended: {e:#}"),
+        match session::run(&cfg, &mut sink, stop, &|m| status(m.to_string())) {
+            Ok(stats) => status(format!("session ended: {stats:?}")),
+            Err(e) => status(format!("session ended: {e:#}")),
         }
         {
             let jb = jitter.lock().unwrap();
-            println!(
+            status(format!(
                 "buffer: queued={} lost={} underruns={} overruns={}",
                 jb.queued(),
                 jb.lost,
                 jb.underruns,
                 jb.overruns
-            );
+            ));
         }
         if args.once || stop.load(Ordering::Relaxed) {
             break;
@@ -119,10 +169,4 @@ fn parse_phone(text: &str, default_port: u16) -> Result<SocketAddr> {
 fn device_name(device: &cpal::Device) -> String {
     use cpal::traits::DeviceTrait;
     device.name().unwrap_or_else(|_| "?".into())
-}
-
-fn ctrlc_handler(f: impl Fn() + Send + 'static) {
-    // Minimal Ctrl-C without an extra crate: a thread blocking on stdin EOF is not
-    // reliable, so we rely on the OS killing us; the flag is still used by --once/tests.
-    let _ = f;
 }
