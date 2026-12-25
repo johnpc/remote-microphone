@@ -31,6 +31,7 @@ final class MicStore: ObservableObject {
     private var pipeline: StreamPipeline?
     private var subscriptions = Set<AnyCancellable>()
     private let watchdog = StreamWatchdog()
+    private let liveActivity = LiveActivityController()
 
     init(settingsStore: SettingsStore, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) }) {
         self.settingsStore = settingsStore
@@ -68,6 +69,7 @@ final class MicStore: ObservableObject {
 
     func stop() {
         watchdog.stop()
+        liveActivity.end()
         session.disconnected()
         pipeline?.stop()
         pipeline = nil
@@ -96,6 +98,8 @@ final class MicStore: ObservableObject {
         pipeline?.setMonitoring(settings.monitoring && allowed)
     }
 
+    private var isPausedPhase: Bool { if case .paused = phase { return true } else { return false } }
+
     /// Effective mute: push-to-talk (hold to speak) or the manual button.
     var effectiveMute: Bool {
         PushToTalkLogic.muted(pushToTalk: settings.pushToTalk, holding: isHolding, manualMute: isMuted)
@@ -111,8 +115,10 @@ final class MicStore: ObservableObject {
         do {
             let pipeline = try StreamPipeline(settings: settings, makeSource: makeSource) { [weak self] report, stats in
                 Task { @MainActor in
-                    self?.meter = report
-                    self?.stats = stats
+                    guard let self else { return }
+                    self.meter = report
+                    self.stats = stats
+                    self.liveActivity.update(level: report.level, muted: self.effectiveMute, paused: self.isPausedPhase)
                 }
             }
             pipeline.processing = ProcessingSettings(settings, muted: effectiveMute)
@@ -153,10 +159,12 @@ final class MicStore: ObservableObject {
             session.connected(host: host)
             watchdog.start(host: host)
             pipeline?.setBackupRecording(settings.backupRecording, host: host)
+            liveActivity.start(host: host)
         case .streamingStopped, .clientDisconnected:
             pipeline?.detach()
             session.disconnected()
             watchdog.stop()
+            liveActivity.end()
         case .failed:
             stop()
             phase = MicPhaseLogic.next(.idle, event: event, controlPort: settings.controlPort)

@@ -24,7 +24,8 @@ Every slice ships through CI to TestFlight; main is always releasable.
 - [x] QR code of address:port (tap the address card)
 - [x] Local notification when the stream dies in the background (dead-man's switch)
 - [x] Shortcuts/App Intents (Start, Stop, Toggle Mute) with Siri phrases
-- [ ] Live Activity + lock-screen status; widget
+- [x] Live Activity (lock screen + Dynamic Island: status, timer, level, mute button) and an iOS 18 Control Center start button
+- [ ] Home-screen widget
 - [x] Local monitoring into headphones (blocked on speaker routes to avoid feedback)
 
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)

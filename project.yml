@@ -22,6 +22,9 @@ targets:
     platform: iOS
     sources:
       - path: RemoteMicrophone
+    dependencies:
+      - target: RemoteMicWidgets
+        embed: true
     info:
       path: RemoteMicrophone/Info.plist
       properties:
@@ -33,9 +36,11 @@ targets:
         # Backup recordings are plain WAVs the user can grab from the Files app.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
+        NSSupportsLiveActivities: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_TARGET"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: Remote Mic
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
@@ -46,6 +51,25 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Remote Mic streams your microphone to your computer over Wi-Fi."
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Remote Mic sends microphone audio to your computer on the local network."
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  RemoteMicWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RemoteMicWidgets
+      - path: RemoteMicrophone/Shared
+    info:
+      path: RemoteMicWidgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.johncorser.remotemic.widgets
+        INFOPLIST_KEY_CFBundleDisplayName: Remote Mic
+        GENERATE_INFOPLIST_FILE: "YES"
+        SKIP_INSTALL: "YES"
         TARGETED_DEVICE_FAMILY: "1,2"
 
   RemoteMicrophoneTests:

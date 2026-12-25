@@ -2,18 +2,7 @@ import AppIntents
 import Foundation
 
 /// Siri / Shortcuts actions. They act on the live store through `MicStore.shared`.
-struct StartRemoteMicIntent: AppIntent {
-    static let title: LocalizedStringResource = "Start Remote Mic"
-    static let description = IntentDescription("Starts listening so your PC can connect to the phone's microphone.")
-    static let openAppWhenRun = true
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        MicStore.shared?.start()
-        return .result()
-    }
-}
-
+/// (`StartRemoteMicIntent` lives in Shared/ so the Control Center button can use it.)
 struct StopRemoteMicIntent: AppIntent {
     static let title: LocalizedStringResource = "Stop Remote Mic"
     static let description = IntentDescription("Stops the microphone and disconnects the PC.")
