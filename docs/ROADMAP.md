@@ -31,11 +31,11 @@ Every slice ships through CI to TestFlight; main is always releasable.
 ## Slice 3 — our own receivers (lets WO Mic be uninstalled on the PC)
 - [x] Windows receiver (Rust CLI, `receiver/`): v2 hello negotiates PCM16, keep-alive echoes, Bonjour discovery,
       jitter buffer, plays into VB-Cable; verified end to end on John's PC (phone tone → CABLE Output at -15 dBFS)
-- [x] Mac receiver: same binary with `--device BlackHole` (BlackHole provides the virtual device)
+- [x] Mac receiver: same binary with `--device BlackHole`; connects encrypted and plays on the mini (capture check blocked: macOS denies mic capture to SSH-launched processes)
 - [x] Tray mode for the receiver (`--tray`: status, Pause/Resume, Quit); installer still = logon task + firewall rule
 - [x] Encrypted transport (X25519 + HKDF + ChaCha20-Poly1305 per datagram) and keep-alive echoes; receiver reports loss/underruns back and the phone shows "N lost"
 - [x] Local backup recording while streaming (WAV in Files → Remote Mic → Recordings)
-- [ ] Apple Watch companion (mute / PTT / meter)
+- [x] Apple Watch companion (status, meter, Mute or Hold-to-talk, Start/Stop) over WatchConnectivity
 - [ ] USB transport (needs a usbmuxd-style tunnel on the PC side)
 
 ## Not feasible

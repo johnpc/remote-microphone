@@ -23,13 +23,16 @@
 		43BDCD5CD24D2A921D6762E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68AEEF4C5E412F8E578AA177 /* SettingsView.swift */; };
 		4BB31822A874D6430DD47F3F /* Gain.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F007F779A195E9E58BCFFF /* Gain.swift */; };
 		4C7734B42774D2CBAE13411B /* RemoteMicWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28281C6AD48B190A102FA50 /* RemoteMicWidgets.swift */; };
+		4CB4B264C2DEC53999D8843B /* WatchMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2E7E1FEAF42DD5BA1D70ED /* WatchMessage.swift */; };
 		4E01F06E6C17A5A52FE65CE8 /* MicSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6334F72920CF0DA298C0B1A8 /* MicSettings.swift */; };
+		53A471E94F245479948F91E1 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FEFC674C3B9B96BCA9961BA /* WatchModel.swift */; };
 		57EECB9145CE93C05AF1E696 /* FrameCipher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8705C3AC46B758AED2368239 /* FrameCipher.swift */; };
 		599C0A26C7B7B7D78590900E /* MonitorPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F88F43D138704AB3C160B04 /* MonitorPlayer.swift */; };
 		5F6070B4F4E258AA0CAB84D5 /* MicState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A2C9F7CC02A2F6D45310BF /* MicState.swift */; };
 		69CC7058945851F3A5C82D84 /* ControlServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5292CE37FDD7CAC3A19DD55 /* ControlServer.swift */; };
 		6B6420AFB44C1ED4F3CF183B /* BackupRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B05516268ED71ED0DDE1E95 /* BackupRecorder.swift */; };
 		6BD7CD6FB44302316120F8D3 /* ControlServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F8619388EBF938CAD3C153 /* ControlServerTests.swift */; };
+		6E35D7541D6A3DBC402AD346 /* RemoteMicWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61FCD7DA23A04CA48FF52857 /* RemoteMicWatchApp.swift */; };
 		6EA3619845B53C7043801D44 /* SampleSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15037552F81D322D39852A31 /* SampleSource.swift */; };
 		6EF2EC93C280CC60D76C982A /* ControlSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416D0F07A8E5A6A78206689C /* ControlSession.swift */; };
 		71AF826814EBC23AEBEB4692 /* EncryptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80938CBD720259DA128EC00 /* EncryptionTests.swift */; };
@@ -37,7 +40,9 @@
 		77C66E81817C2517143584B5 /* StreamActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1F0481270EE2D1E28E937C9 /* StreamActivityAttributes.swift */; };
 		793ED22D7D04FFE9C34058B5 /* OpusEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152BE044D9006DCFF4661888 /* OpusEncoder.swift */; };
 		7A2C0298461E77ABDF1C5B61 /* MediaFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76145E53290C720302E3AC38 /* MediaFrameTests.swift */; };
+		8095EDE26D0FEE988E59C261 /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D256A1C8FFAF65E674F0F92 /* WatchBridge.swift */; };
 		8449CDE5D0F8508382E09C46 /* StreamWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C1DFAA14CB168480CFF7D9 /* StreamWatchdog.swift */; };
+		88150599A439B31E42BDD598 /* WatchContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C69E1D3917E8DBBEAD7ACFE /* WatchContentView.swift */; };
 		8D78298572003733729ECA42 /* StreamPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD89A17C4133D2CF4209ED3 /* StreamPipelineTests.swift */; };
 		8EB4C44A72682A906C915A6A /* RemoteMicIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */; };
 		8FA1112DC72ADA1056F429C0 /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360496F77586CFBB8CCD05EB /* SessionTests.swift */; };
@@ -50,14 +55,18 @@
 		BD076F2BE721060E72A37600 /* AutoGain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5C7DDC8D1E5B828FF73659 /* AutoGain.swift */; };
 		BD53DB879752763055DAFC5B /* ProcessingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B910358519F16D3F83B59609 /* ProcessingTests.swift */; };
 		C5E49256D57FF2679FB0C9A0 /* LiveActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A6D1F95BCBC52A61C3ABDC /* LiveActivityIntents.swift */; };
+		CB2B0394578E69949DBA3574 /* WatchMessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66AB152B74D68193F4BCFC6 /* WatchMessageTests.swift */; };
 		CB537A14DBBA68EDE2B905A4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2C8BEA1A39575DBF3FDC16 /* ContentView.swift */; };
 		CBD1FC8D6171836CEAA5A9FC /* StoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */; };
+		CC2DD377427DBDD8343E5994 /* WatchMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2E7E1FEAF42DD5BA1D70ED /* WatchMessage.swift */; };
 		D30A1AD09AF3A2C11695B90E /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06C3F2C12B0BB1E0B416C12 /* LevelMeter.swift */; };
 		D91F6B2899BCDC16787AD28B /* FrameChunker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B465FF98A13E162EA148DAF1 /* FrameChunker.swift */; };
 		E7B218736230549A9E0BFB5D /* HandshakeReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */; };
 		E9B9257D85050652EFAD9473 /* RemoteMicWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 04E1C433B702D0897D468177 /* RemoteMicWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		EE19EE13C941172E54110BE1 /* LiveActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A6D1F95BCBC52A61C3ABDC /* LiveActivityIntents.swift */; };
 		F0CAD90AA7A7C275E745D2F9 /* MonitoringBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB9BE5E6A5EAE22CC5B899B /* MonitoringBackupTests.swift */; };
+		F34AD41AD5989753C3F286A9 /* RemoteMicWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = AEF9196346A6CB415975A976 /* RemoteMicWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F4A6ECB89E48D31CB1BE3EF0 /* WatchMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2E7E1FEAF42DD5BA1D70ED /* WatchMessage.swift */; };
 		F5682B3B8F9277D4CB309196 /* LiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99C97E371EF6ACA67E858CC /* LiveActivityTests.swift */; };
 		FBA3DB7F5656D8CA31F5D4C4 /* ControlMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBD218997239BAC5788A81F /* ControlMessage.swift */; };
 		FD977979A921C6D0791AC4C3 /* NoiseGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C548CEBA8DE299BD5241631 /* NoiseGate.swift */; };
@@ -78,6 +87,13 @@
 			remoteGlobalIDString = F9263319A8306570C798A427;
 			remoteInfo = RemoteMicWidgets;
 		};
+		B596D9E77DD26A8C1A03E28B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B82D926762E09CBD6195F50E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0189D22CADB72A58C2068A13;
+			remoteInfo = RemoteMicWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -92,6 +108,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E3BC2A1C36541F4AB4A83EDB /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				F34AD41AD5989753C3F286A9 /* RemoteMicWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -100,6 +127,7 @@
 		0E6D3667BB3110109A01D587 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		15037552F81D322D39852A31 /* SampleSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleSource.swift; sourceTree = "<group>"; };
 		152BE044D9006DCFF4661888 /* OpusEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpusEncoder.swift; sourceTree = "<group>"; };
+		1D256A1C8FFAF65E674F0F92 /* WatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		26FD7FAC39E2C094F84D3BA0 /* HandshakeReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeReducer.swift; sourceTree = "<group>"; };
 		29AE2B8E4337808CCA097465 /* SessionLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLog.swift; sourceTree = "<group>"; };
 		360496F77586CFBB8CCD05EB /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
@@ -113,22 +141,27 @@
 		58C86A5E6AD4E17BD5B2DE6B /* PairingCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingCode.swift; sourceTree = "<group>"; };
 		5AF8A8593401FE0B0EC84B74 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5FB7531325D072C5231C65A1 /* RemoteMicrophoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMicrophoneApp.swift; sourceTree = "<group>"; };
+		61FCD7DA23A04CA48FF52857 /* RemoteMicWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMicWatchApp.swift; sourceTree = "<group>"; };
 		62A6D1F95BCBC52A61C3ABDC /* LiveActivityIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityIntents.swift; sourceTree = "<group>"; };
 		6334F72920CF0DA298C0B1A8 /* MicSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicSettings.swift; sourceTree = "<group>"; };
 		6608728CD051AB666AA1C52F /* AudioLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLogicTests.swift; sourceTree = "<group>"; };
 		68AEEF4C5E412F8E578AA177 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		6D2E7E1FEAF42DD5BA1D70ED /* WatchMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMessage.swift; sourceTree = "<group>"; };
 		6F5C7DDC8D1E5B828FF73659 /* AutoGain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoGain.swift; sourceTree = "<group>"; };
 		74F8619388EBF938CAD3C153 /* ControlServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServerTests.swift; sourceTree = "<group>"; };
 		7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMicIntents.swift; sourceTree = "<group>"; };
 		76145E53290C720302E3AC38 /* MediaFrameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFrameTests.swift; sourceTree = "<group>"; };
 		7B05516268ED71ED0DDE1E95 /* BackupRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRecorder.swift; sourceTree = "<group>"; };
+		7C69E1D3917E8DBBEAD7ACFE /* WatchContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchContentView.swift; sourceTree = "<group>"; };
 		7CD89A17C4133D2CF4209ED3 /* StreamPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPipelineTests.swift; sourceTree = "<group>"; };
 		863BAF5529B51567C1977ADA /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		8705C3AC46B758AED2368239 /* FrameCipher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameCipher.swift; sourceTree = "<group>"; };
 		8F4461F70DAA13C138FD5979 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8FEFC674C3B9B96BCA9961BA /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		9004001086803883DAEAA876 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		9C4415852E399ACD4F25619B /* AudioSessionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionConfig.swift; sourceTree = "<group>"; };
 		9DCC23FC7CA4D730D3EEB396 /* ControlMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlMessageTests.swift; sourceTree = "<group>"; };
+		AEF9196346A6CB415975A976 /* RemoteMicWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RemoteMicWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B465FF98A13E162EA148DAF1 /* FrameChunker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameChunker.swift; sourceTree = "<group>"; };
 		B910358519F16D3F83B59609 /* ProcessingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingTests.swift; sourceTree = "<group>"; };
 		B99C97E371EF6ACA67E858CC /* LiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityTests.swift; sourceTree = "<group>"; };
@@ -143,6 +176,7 @@
 		DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteMicrophone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPipeline.swift; sourceTree = "<group>"; };
 		DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreLogicTests.swift; sourceTree = "<group>"; };
+		E66AB152B74D68193F4BCFC6 /* WatchMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMessageTests.swift; sourceTree = "<group>"; };
 		E722BB57511843290E9FAAF5 /* StatusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusViews.swift; sourceTree = "<group>"; };
 		E9F007F779A195E9E58BCFFF /* Gain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gain.swift; sourceTree = "<group>"; };
 		EA2C8BEA1A39575DBF3FDC16 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -159,6 +193,7 @@
 			children = (
 				2A38A52EEBE7CDF247C1FDF3 /* RemoteMicrophone */,
 				3E561541F7B9D1708978A621 /* RemoteMicrophoneTests */,
+				716CF60CE92AAD77CF456D72 /* RemoteMicWatch */,
 				E29B412FDBCDA8DBD99568C6 /* RemoteMicWidgets */,
 				5C687E72A056F5629845F08C /* Products */,
 			);
@@ -202,6 +237,7 @@
 				7547A2BBC5AD055B808C8845 /* RemoteMicIntents.swift */,
 				29AE2B8E4337808CCA097465 /* SessionLog.swift */,
 				DF71D28AFD3E3A69EC256125 /* StreamPipeline.swift */,
+				1D256A1C8FFAF65E674F0F92 /* WatchBridge.swift */,
 			);
 			path = Store;
 			sourceTree = "<group>";
@@ -221,6 +257,7 @@
 				360496F77586CFBB8CCD05EB /* SessionTests.swift */,
 				DFA4D76BEC9ADA04EEEBBCDA /* StoreLogicTests.swift */,
 				7CD89A17C4133D2CF4209ED3 /* StreamPipelineTests.swift */,
+				E66AB152B74D68193F4BCFC6 /* WatchMessageTests.swift */,
 			);
 			path = RemoteMicrophoneTests;
 			sourceTree = "<group>";
@@ -230,6 +267,7 @@
 			children = (
 				62A6D1F95BCBC52A61C3ABDC /* LiveActivityIntents.swift */,
 				F1F0481270EE2D1E28E937C9 /* StreamActivityAttributes.swift */,
+				6D2E7E1FEAF42DD5BA1D70ED /* WatchMessage.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -239,6 +277,7 @@
 			children = (
 				DC26954733A30D7D77CF4D20 /* RemoteMicrophone.app */,
 				BFA13932856E74C32F16EEA4 /* RemoteMicrophoneTests.xctest */,
+				AEF9196346A6CB415975A976 /* RemoteMicWatch.app */,
 				04E1C433B702D0897D468177 /* RemoteMicWidgets.appex */,
 			);
 			name = Products;
@@ -252,6 +291,16 @@
 				07DE0698ED6D8958EA4ABBBD /* MediaSender.swift */,
 			);
 			path = Network;
+			sourceTree = "<group>";
+		};
+		716CF60CE92AAD77CF456D72 /* RemoteMicWatch */ = {
+			isa = PBXGroup;
+			children = (
+				61FCD7DA23A04CA48FF52857 /* RemoteMicWatchApp.swift */,
+				7C69E1D3917E8DBBEAD7ACFE /* WatchContentView.swift */,
+				8FEFC674C3B9B96BCA9961BA /* WatchModel.swift */,
+			);
+			path = RemoteMicWatch;
 			sourceTree = "<group>";
 		};
 		8279EB4192267131D95B6D11 /* Protocol */ = {
@@ -307,6 +356,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0189D22CADB72A58C2068A13 /* RemoteMicWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A14D3A28129923F84609164E /* Build configuration list for PBXNativeTarget "RemoteMicWatch" */;
+			buildPhases = (
+				54C98EEBD67A7AFC761B7AD7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RemoteMicWatch;
+			packageProductDependencies = (
+			);
+			productName = RemoteMicWatch;
+			productReference = AEF9196346A6CB415975A976 /* RemoteMicWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 		115CEFC6036E5FC89CBF0AFC /* RemoteMicrophoneTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DBE4BCF43C65C5E1ABFD4D22 /* Build configuration list for PBXNativeTarget "RemoteMicrophoneTests" */;
@@ -332,11 +398,13 @@
 				8EF718F74B639A399AD1A8C8 /* Sources */,
 				BCFDA6557EA60EB3626E90B0 /* Resources */,
 				4B12F63ADA66A81624A198AF /* Embed Foundation Extensions */,
+				E3BC2A1C36541F4AB4A83EDB /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				2A8655D261789BFA8110C5AF /* PBXTargetDependency */,
+				A37092DACA5B3702B0C3FCF2 /* PBXTargetDependency */,
 			);
 			name = RemoteMicrophone;
 			packageProductDependencies = (
@@ -371,6 +439,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
+					0189D22CADB72A58C2068A13 = {
+						DevelopmentTeam = JW5SC3NYUV;
+						ProvisioningStyle = Automatic;
+					};
 					115CEFC6036E5FC89CBF0AFC = {
 						DevelopmentTeam = JW5SC3NYUV;
 						ProvisioningStyle = Automatic;
@@ -401,6 +473,7 @@
 			targets = (
 				8F22A0F97331466C40A5B343 /* RemoteMicrophone */,
 				F9263319A8306570C798A427 /* RemoteMicWidgets */,
+				0189D22CADB72A58C2068A13 /* RemoteMicWatch */,
 				115CEFC6036E5FC89CBF0AFC /* RemoteMicrophoneTests */,
 			);
 		};
@@ -425,6 +498,18 @@
 				EE19EE13C941172E54110BE1 /* LiveActivityIntents.swift in Sources */,
 				4C7734B42774D2CBAE13411B /* RemoteMicWidgets.swift in Sources */,
 				77C66E81817C2517143584B5 /* StreamActivityAttributes.swift in Sources */,
+				CC2DD377427DBDD8343E5994 /* WatchMessage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54C98EEBD67A7AFC761B7AD7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E35D7541D6A3DBC402AD346 /* RemoteMicWatchApp.swift in Sources */,
+				88150599A439B31E42BDD598 /* WatchContentView.swift in Sources */,
+				4CB4B264C2DEC53999D8843B /* WatchMessage.swift in Sources */,
+				53A471E94F245479948F91E1 /* WatchModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,6 +529,7 @@
 				8FA1112DC72ADA1056F429C0 /* SessionTests.swift in Sources */,
 				CBD1FC8D6171836CEAA5A9FC /* StoreLogicTests.swift in Sources */,
 				8D78298572003733729ECA42 /* StreamPipelineTests.swift in Sources */,
+				CB2B0394578E69949DBA3574 /* WatchMessageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -488,6 +574,8 @@
 				B5D36B8EDFD2F3DEE9886E35 /* StreamActivityAttributes.swift in Sources */,
 				112C6F93C8C4410933862447 /* StreamPipeline.swift in Sources */,
 				8449CDE5D0F8508382E09C46 /* StreamWatchdog.swift in Sources */,
+				8095EDE26D0FEE988E59C261 /* WatchBridge.swift in Sources */,
+				F4A6ECB89E48D31CB1BE3EF0 /* WatchMessage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -504,9 +592,31 @@
 			target = 8F22A0F97331466C40A5B343 /* RemoteMicrophone */;
 			targetProxy = 25DE08456B6B235F6AF85B56 /* PBXContainerItemProxy */;
 		};
+		A37092DACA5B3702B0C3FCF2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0189D22CADB72A58C2068A13 /* RemoteMicWatch */;
+			targetProxy = B596D9E77DD26A8C1A03E28B /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		109B7BE33415B2E58A26FDE9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Remote Mic";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.johncorser.remotemic;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemic.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
 		1869BC8F5837A1AAD5528650 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -531,6 +641,23 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_TARGET";
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2D365B4821B601CB38555091 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Remote Mic";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.johncorser.remotemic;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.johncorser.remotemic.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Release;
 		};
@@ -673,11 +800,11 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -734,11 +861,11 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
 		};
@@ -777,6 +904,15 @@
 			buildConfigurations = (
 				AF8C52C881468207A9D9CF63 /* Debug */,
 				DF6AE18528A522059B95AA94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A14D3A28129923F84609164E /* Build configuration list for PBXNativeTarget "RemoteMicWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				109B7BE33415B2E58A26FDE9 /* Debug */,
+				2D365B4821B601CB38555091 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

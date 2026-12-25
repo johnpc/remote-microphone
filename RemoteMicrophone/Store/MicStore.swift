@@ -34,11 +34,16 @@ final class MicStore: ObservableObject {
     private var subscriptions = Set<AnyCancellable>()
     private let watchdog = StreamWatchdog()
     private let liveActivity = LiveActivityController()
+    private let watch = WatchBridge()
 
     init(settingsStore: SettingsStore, makeSource: @escaping SampleSourceFactory = { MicrophoneCapture(handler: $0) }) {
         self.settingsStore = settingsStore
         self.makeSource = makeSource
         Self.shared = self
+        watch.onCommand = { [weak self] command in self?.apply(command) }
+        $phase.combineLatest($meter, $isMuted, $isHolding)
+            .sink { [weak self] _ in self?.pushWatchState() }
+            .store(in: &subscriptions)
         refreshAddress()
         refreshInputs()
         settingsStore.$settings
@@ -98,6 +103,22 @@ final class MicStore: ObservableObject {
         let allowed = RoutePolicy.monitoringAllowed(outputPortTypes: RoutePolicy.currentOutputPortTypes())
         monitoringBlocked = settings.monitoring && !allowed
         pipeline?.setMonitoring(settings.monitoring && allowed)
+    }
+
+    /// Watch commands map onto the same actions the phone UI uses.
+    func apply(_ command: WatchMessage.Command) {
+        switch command {
+        case .start: start()
+        case .stop: stop()
+        case .toggleMute: isMuted.toggle()
+        case .holdStart: isHolding = true
+        case .holdEnd: isHolding = false
+        }
+    }
+
+    private func pushWatchState() {
+        watch.send(WatchMessage.State(active: phase.isActive, connected: phase.host != nil, title: phase.title,
+                                      level: meter.level, muted: effectiveMute, pushToTalk: settings.pushToTalk))
     }
 
     private var isPausedPhase: Bool { if case .paused = phase { return true } else { return false } }
