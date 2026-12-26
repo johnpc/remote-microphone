@@ -22,6 +22,8 @@ const NOTES = `Remote Mic turns the iPhone into a Wi-Fi microphone for a Windows
 
 HOW TO REVIEW: press Start. The app asks for Microphone and Local Network access, then shows the phone's Wi-Fi address and a live input meter (speak and the bar moves). That is the complete phone-side experience. The PC side is the third-party, free "WO Mic" client + virtual microphone driver for Windows (https://wolicheng.com/womic/): in its Connect dialog choose Wi-Fi, enter the address the app shows, and the PC's "Microphone (WO Mic Device)" carries the phone's audio. The app status changes to "Streaming to <PC address>". The Settings sheet (gear icon) holds ports, bit rate, gain, voice processing and screen-awake toggles.
 
+ALSO IN THIS BUILD: push-to-talk, noise gate / auto gain, Voice and Music modes, headphone monitoring (headphones only), optional local WAV backup recording (Files app), Live Activity on the lock screen, Siri Shortcuts (Start/Stop/Mute), a home-screen Start widget, and an Apple Watch companion (status, level, mute / hold-to-talk, start/stop). Our own open-source PC/Mac receiver (encrypted, in the GitHub repo) is an alternative to the WO Mic client; the app needs no account for any of this.
+
 1. PURPOSE / AUDIENCE: people who want a better microphone for voice chat, streaming or dictation on a PC without buying hardware; also an unlocked, open-source alternative to the paid phone app of the same ecosystem (source: ${REPO}).
 2. EXTERNAL SERVICES: none. No analytics, advertising or payment SDKs; no network connections other than to the user's own PC on the LAN.
 3. REGIONAL DIFFERENCES: none.
@@ -120,7 +122,9 @@ async function uploadShot(setId, file) {
 async function screenshots(dir) {
   const vid = await version();
   const vl = (await api('GET', `/v1/appStoreVersions/${vid}/appStoreVersionLocalizations`)).data[0];
-  for (const [sub, display] of [['iphone', 'APP_IPHONE_67'], ['ipad', 'APP_IPAD_PRO_3GEN_129']]) {
+  const sets = [['iphone', 'APP_IPHONE_67'], ['ipad', 'APP_IPAD_PRO_3GEN_129'], ['watch', 'APP_WATCH_SERIES_10']]
+    .filter(([sub]) => fs.existsSync(path.join(dir, sub)));
+  for (const [sub, display] of sets) {
     const sets = await api('GET', `/v1/appStoreVersionLocalizations/${vl.id}/appScreenshotSets?limit=20`);
     let set = sets.data.find(s => s.attributes.screenshotDisplayType === display);
     if (!set) set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: display },
